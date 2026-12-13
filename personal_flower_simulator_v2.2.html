@@ -1,0 +1,3981 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Flower 시뮬레이터 v2.2 — 나만의 꽃 찾기</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EFEA;
+      --ink: #1C211E;
+      --ink-muted: #525B56;
+      --border: #DDD6CC;
+      --accent: #2F523B;
+      --accent-hover: #223D2B;
+      --accent-soft: #E8F0EB;
+      --warn-bg: #FFF7E6;
+      --warn-ink: #7A4F01;
+      --warn-border: #F2D08A;
+      --danger-bg: #FDECEC;
+      --danger-ink: #8A1F1F;
+      --danger-border: #F5B7B7;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(28, 33, 30, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif {
+      font-family: 'Noto Serif KR', Georgia, serif;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* Header */
+    header.site-header {
+      text-align: center;
+      padding: 20px 12px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.site-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 4vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header.site-header p.subtitle {
+      margin: 0 auto;
+      max-width: 620px;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Top Navigation Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 12px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 46px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .tab-btn:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #1E6FD9;
+      outline-offset: 2px;
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Banners & Notices */
+    .notice-box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .notice-box.warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .notice-box.danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    .notice-box.info {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #C4D8CB;
+    }
+
+    /* Guide Grid */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .guide-item {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .guide-item strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    /* Consent & Upload */
+    .consent-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .consent-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      background: #FCFBF9;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-zone.ready {
+      border-color: var(--accent);
+      background: #F6FAF7;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      min-height: 36px;
+    }
+
+    /* Photo Workspace */
+    .photo-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .photo-workspace {
+        grid-template-columns: 280px 1fr;
+      }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ECE8E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+    }
+
+    .canvas-wrap canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .canvas-wrap.wb-picking canvas {
+      cursor: crosshair;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .mini-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.82rem;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    /* Questions */
+    .question-block {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-block:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .axis-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .options-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 44px;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--accent);
+      background: #F9FBF9;
+    }
+
+    .opt-btn[aria-checked="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* TIPI 7-point Likert */
+    .tipi-row {
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+    }
+
+    .tipi-statement {
+      font-size: 0.91rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .likert-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 2px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .likert-btn[aria-checked="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .likert-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Slider Bar */
+    .slider-card {
+      background: var(--accent-soft);
+      border: 1px solid #C4D8CB;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"].weight-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    /* Profile Grid */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .profile-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #FCFBF9;
+    }
+
+    .profile-item .label {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .profile-item .val {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .conf-chip {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .conf-high {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .conf-low {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    /* Result Flower Cards */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .flower-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .flower-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .dup-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-border);
+      margin-left: 6px;
+      margin-bottom: 6px;
+    }
+
+    .flower-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flower-swatch-lg {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+
+    .flower-name {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 700;
+    }
+
+    .match-score-box {
+      text-align: right;
+      background: var(--surface-alt);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .match-score-box .pct {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .match-score-box .cap {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    /* Variant Switcher Tabs */
+    .variant-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+      padding: 8px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+    }
+
+    .variant-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+    }
+
+    .variant-tab[aria-selected="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .floriography-box {
+      background: #FCFBF9;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      margin: 12px 0;
+    }
+
+    .floriography-main {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .meta-chip {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .meta-chip.pet-warn {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    .meta-chip.dyed {
+      background: #EEF2FF;
+      color: #2B3A8C;
+      border-color: #C7D2FE;
+    }
+
+    .meta-chip.pet-caution {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .meta-chip.pet-safe {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #C4D8CB;
+    }
+
+    /* Debug Panel */
+    .debug-panel {
+      border: 2px solid #8A1F1F;
+      background: #FFFDFD;
+    }
+
+    .debug-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table.debug-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    table.debug-table th,
+    table.debug-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.debug-table th:first-child,
+    table.debug-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    table.debug-table th {
+      background: var(--surface-alt);
+    }
+
+    .cell-high {
+      background: #FDECEC;
+      color: #8A1F1F;
+      font-weight: 700;
+    }
+
+    .cell-low {
+      background: #FFF7E6;
+      color: #7A4F01;
+      font-weight: 700;
+    }
+
+    /* Footer References */
+    footer.references {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    footer.references h2 {
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    footer.references ul {
+      padding-left: 18px;
+      margin: 8px 0 0;
+    }
+
+    footer.references li {
+      margin-bottom: 5px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <span class="brand-eyebrow">PERSONAL FLOWER SIMULATOR v2.2</span>
+      <h1 class="serif">나와 닮은 꽃, 마음이 끌리는 꽃</h1>
+      <p class="subtitle">
+        색채학(CIELAB·PCCS)과 화형·성향 5축 벡터 분석을 통해 외적 조화와 개인 취향을 분리하여 탐색하는 참고용 시뮬레이터입니다.
+      </p>
+    </header>
+
+    <!-- Top Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="분석 방식 선택">
+      <button type="button" class="tab-btn" role="tab" id="tab-photo" aria-selected="true" aria-controls="section-photo">
+        ① 사진만
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="section-quiz">
+        ② 질문만 (사진 없음)
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-both" aria-selected="false" aria-controls="section-both">
+        ③ 사진 + 질문
+      </button>
+    </nav>
+
+    <!-- Global Entertainment / Privacy Notice -->
+    <div class="notice-box" role="note">
+      <strong>안내 및 개인정보 원칙:</strong> 본 서비스는 참고용 엔터테인먼트이며 조명·화장·필터에 따라 결과가 달라질 수 있습니다. 업로드한 사진은 서버로 전송되거나 저장되지 않고 브라우저 메모리 안에서만 처리되며, 삭제 버튼을 누르거나 다른 섹션으로 벗어나면 즉시 폐기됩니다. 나이·성별·인종·감정·매력도는 추정하거나 표시하지 않습니다.
+    </div>
+
+    <!-- Debug Panel (?debug=1) -->
+    <section id="debug-container" class="panel debug-panel hidden" aria-label="분포 검증용 디버그 패널">
+      <h2>분포 검증용 디버그 패널 (무작위 응답자 20,000명 몬테카를로 시뮬레이션)</h2>
+      <p class="muted">
+        기대 기준: 모든 경우에서 꽃 변주별 1위 비율 최대 약 8%, 최소 약 0.7%(아네모네 최소), 1·2위 S 점수 차이 중앙값 약 0.055. (10% 초과 빨간색, 1% 미만 노란색)
+      </p>
+      <div class="action-row">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-run-debug">20,000명 시뮬레이션 실행</button>
+        <span id="debug-status" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="debug-output"></div>
+    </section>
+
+    <!-- Shared Photo Upload & Analysis Module (rendered inside Section 1 or Section 3) -->
+    <div id="photo-module-host"></div>
+
+    <!-- SECTION 1: PHOTO ONLY -->
+    <section id="section-photo" role="tabpanel" aria-labelledby="tab-photo">
+      <div id="photo-slot-1"></div>
+      <div id="result-section-1" class="hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 2: QUIZ ONLY -->
+    <section id="section-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
+      <div id="quiz-slot-partb-2"></div>
+
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3>선택 항목: Part A. 외모 자기인식 (7문항)</h3>
+            <p class="muted" style="margin:0;">답변하시면 외적 조화와 취향의 교집합 카드 및 비율 조절 슬라이더가 함께 열립니다.</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-toggle-parta-2" aria-expanded="false">
+            외모 자기인식 문항 열기
+          </button>
+        </div>
+        <div id="quiz-slot-parta-2" class="hidden" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="action-row" style="margin-bottom:20px;">
+        <button type="button" class="btn btn-primary" id="btn-calc-quiz">질문 결과 보기</button>
+        <button type="button" class="btn" id="btn-reset-quiz">응답 초기화</button>
+      </div>
+
+      <div id="result-section-2" class="hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 3: PHOTO + QUIZ -->
+    <section id="section-both" role="tabpanel" aria-labelledby="tab-both" class="hidden">
+      <div id="photo-slot-3"></div>
+      <div id="supplement-parta-3" class="panel hidden"></div>
+      <div id="quiz-slot-partb-3"></div>
+
+      <div class="action-row" style="margin-bottom:20px;">
+        <button type="button" class="btn btn-primary" id="btn-calc-both">사진 + 질문 정밀 결과 보기</button>
+      </div>
+
+      <div id="result-section-3" class="hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- References Footer -->
+    <footer class="references">
+      <h2>학술·데이터 근거 및 참고문헌</h2>
+      <ul>
+        <li><strong>Kobayashi, S. (1991).</strong> <em>Color Image Scale</em>. Kodansha International. — 색 이미지(Warm–Cool, Soft–Hard). Soft–Hard는 명도·톤 이미지 해석의 근거로 활용합니다.</li>
+        <li><strong>일본색채연구소 PCCS &amp; Munsell 표색계</strong> — 톤(명도·채도) 체계 및 계절 색채 분류 기준.</li>
+        <li><strong>CIE 15:2004 Colorimetry</strong> — sRGB → CIELAB(D65 기준) 색공간 변환 및 명도(L*), 채도(C*), 색상각(h) 산출식.</li>
+        <li><strong>Gosling, S. D., Rentfrow, P. J., &amp; Swann, W. B. (2003).</strong> A very brief measure of the Big-Five personality domains. <em>Journal of Research in Personality</em>, 37(6), 504–528. — Part B 성격 단축 척도(TIPI 외향성·개방성 4문항).</li>
+        <li><strong>Costa, P. T., &amp; McCrae, R. R. (1992).</strong> <em>NEO-PI-R Professional Manual</em>. — Big Five 성격 특성 이론적 배경.</li>
+        <li><strong>Haviland-Jones, J. et al. (2005).</strong> An Environmental Approach to Positive Emotion: Flowers. <em>Evolutionary Psychology</em>, 3, 104–132. — 꽃의 정서적 긍정 효과(기획 배경으로만 활용하며 매칭 점수 산출 근거로 사용하지 않습니다).</li>
+        <li><strong>화훼·안전·비전 자료:</strong> 농촌진흥청 국립원예특작과학원 화훼 데이터베이스, ASPCA Toxic and Non-Toxic Plants 목록, Google MediaPipe Face Landmarker 문서.</li>
+        <li><strong>꽃 메시지 문구:</strong> 결과 카드의 꽃 메시지는 서비스 자체 작성 문구이며, 공식 꽃말 출처는 선정·검수 전입니다. 부정적 의미가 함께 전해지는 품종은 키워드 중심으로 안내합니다.</li>
+        <li><strong>반려동물 정보:</strong> ASPCA Toxic and Non-Toxic Plants 목록 기준의 참고 정보이며 검수 전입니다. 정보가 확인되지 않은 꽃은 표시하지 않습니다.</li>
+      </ul>
+    </footer>
+  </div>
+
+  <!-- Offscreen Canvas for Share Card Export -->
+  <canvas id="share-export-canvas" width="900" height="1120" class="hidden" aria-hidden="true"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. TOP-LEVEL CONFIGURATION CONSTANTS
+       ========================================================================= */
+    const FLOWERS = [
+      {
+        speciesId: "ranunculus",
+        speciesName: "라넌큘러스",
+        baseForm: "얇은 꽃잎이 겹겹이 말린 풍성한 구형",
+        y: 9,
+        yRatings: [9],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "겨울~봄(참고)",
+        petSafety: { level: "caution", text: "반려동물 주의: 섭취 시 구강·위장 자극 가능" },
+        sourceNotes: "제철 겨울~봄(참고)",
+        variants: [
+          {
+            id: "ranunculus_orange",
+            colorName: "오렌지·코랄",
+            hex: "#FF8C5A",
+            w: -5,
+            wRatings: [-5],
+            xOverride: null,
+            tags: ["열정과_에너지", "다정한_위로"],
+            floriography: {
+              primary: "화려한 매력, 기분 좋은 설렘",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 2
+          }
+        ]
+      },
+      {
+        speciesId: "dahlia",
+        speciesName: "다알리아",
+        baseForm: "기하학적 꽃잎이 풍성하게 겹쳐진 볼륨형",
+        y: 6,
+        yRatings: [6],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: { level: "caution", text: "반려동물 주의: 섭취 시 가벼운 위장 자극 가능" },
+        sourceNotes: "풍성한 겹꽃 볼륨(참고)",
+        variants: [
+          {
+            id: "dahlia_coral",
+            colorName: "코랄·테라코타",
+            hex: "#E2725B",
+            w: 7,
+            wRatings: [7],
+            xOverride: null,
+            tags: ["열정과_에너지", "독보적_개성"],
+            floriography: {
+              primary: "당당한 품위, 감사의 마음",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 3
+          }
+        ]
+      },
+      {
+        speciesId: "peony",
+        speciesName: "작약",
+        baseForm: "크고 부드러운 꽃잎이 겹겹이 피어나는 매스형",
+        y: 9,
+        yRatings: [9],
+        scent: "달콤",
+        scentDetail: "달콤(참고)",
+        season: "5~6월(참고)",
+        petSafety: { level: "caution", text: "반려동물 주의: 섭취 시 구토·설사 가능" },
+        sourceNotes: "제철 5~6월(참고)",
+        variants: [
+          {
+            id: "peony_peach",
+            colorName: "피치·크림",
+            hex: "#F6CDB8",
+            w: -6,
+            wRatings: [-6],
+            xOverride: null,
+            tags: ["다정한_위로"],
+            floriography: {
+              primary: "수줍은 진심, 따뜻한 축복",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 3
+          }
+        ]
+      },
+      {
+        speciesId: "mimosa",
+        speciesName: "미모사",
+        baseForm: "작고 보송한 꽃송이가 몽글몽글 모인 폼폼형",
+        y: 8,
+        yRatings: [8],
+        scent: "달콤",
+        scentDetail: "달콤(약 · 참고)",
+        season: "2~3월(참고)",
+        petSafety: null,
+        sourceNotes: "제철 2~3월(참고)",
+        variants: [
+          {
+            id: "mimosa_yellow",
+            colorName: "옐로우",
+            hex: "#F3D64E",
+            w: 8,
+            wRatings: [8],
+            xOverride: null,
+            tags: ["다정한_위로"],
+            floriography: {
+              primary: "섬세한 감수성, 다정한 배려",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 4
+          }
+        ]
+      },
+      {
+        speciesId: "sunflower",
+        speciesName: "해바라기",
+        baseForm: "방사형 직선 꽃잎과 묵직한 중심반이 뚜렷한 형태",
+        y: -4,
+        yRatings: [-4],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "여름(참고)",
+        petSafety: { level: "safe", text: "반려동물 비독성 식물로 분류" },
+        sourceNotes: "제철 여름(참고)",
+        variants: [
+          {
+            id: "sunflower_yellow",
+            colorName: "옐로우",
+            hex: "#FFC300",
+            w: -9,
+            wRatings: [-9],
+            xOverride: null,
+            tags: ["열정과_에너지"],
+            floriography: {
+              primary: "일편단심, 밝은 에너지와 존경",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 1
+          }
+        ]
+      },
+      {
+        speciesId: "strelitzia",
+        speciesName: "극락조화",
+        baseForm: "새의 부리처럼 날렵하고 조형적인 직선 실루엣",
+        y: -9,
+        yRatings: [-9],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: { level: "caution", text: "반려동물 주의: 섭취 시 가벼운 위장 자극 가능" },
+        sourceNotes: "조형적 라인 화형(참고)",
+        variants: [
+          {
+            id: "strelitzia_orange",
+            colorName: "오렌지·블루",
+            hex: "#FF8A00",
+            w: 9,
+            wRatings: [9],
+            xOverride: null,
+            tags: ["독보적_개성", "열정과_에너지"],
+            floriography: {
+              primary: "자유로운 비상, 흔들리지 않는 개성",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 4
+          }
+        ]
+      },
+      {
+        speciesId: "calla",
+        speciesName: "카라",
+        baseForm: "군더더기 없이 매끈하게 뻗은 유선형 불염포",
+        y: -7,
+        yRatings: [-7],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: { level: "caution", text: "반려동물 주의: 옥살산칼슘 함유, 섭취 시 구강 자극" },
+        sourceNotes: "옥살산칼슘(섭취 시 구강 자극 · 참고)",
+        variants: [
+          {
+            id: "calla_champagne",
+            colorName: "샴페인·크림",
+            hex: "#EFE0C2",
+            w: -4,
+            wRatings: [-4],
+            xOverride: null,
+            tags: ["맑은_기품"],
+            floriography: {
+              primary: "순수한 기품, 단정한 우아함",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 2
+          },
+          {
+            id: "calla_black",
+            colorName: "딥버건디·블랙",
+            hex: "#3B0A1E",
+            w: 8,
+            wRatings: [8],
+            xOverride: -7,
+            tags: ["독보적_개성"],
+            floriography: {
+              primary: "깊이 있는 카리스마, 절제된 품격",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 4
+          }
+        ]
+      },
+      {
+        speciesId: "anthurium",
+        speciesName: "안스리움",
+        baseForm: "광택 있는 단단한 하트형 불염포와 직선 꽃대",
+        y: -8,
+        yRatings: [-8],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: { level: "caution", text: "반려동물 주의: 옥살산칼슘 함유, 섭취 시 구강 자극" },
+        sourceNotes: "옥살산칼슘(참고)",
+        variants: [
+          {
+            id: "anthurium_brown",
+            colorName: "브라운·테라코타",
+            hex: "#9A4A2C",
+            w: 8,
+            wRatings: [8],
+            xOverride: null,
+            tags: ["독보적_개성"],
+            floriography: {
+              primary: "따뜻한 환대, 감각적인 존재감",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 3
+          }
+        ]
+      },
+      {
+        speciesId: "hydrangea",
+        speciesName: "수국",
+        baseForm: "작은 꽃잎들이 모여 풍성한 반구를 이루는 매스형",
+        y: 9,
+        yRatings: [9],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: { level: "caution", text: "반려동물 주의: 섭취 시 구토·설사 가능" },
+        sourceNotes: "반려동물 독성, 꽃말 '변덕' 주의(참고)",
+        variants: [
+          {
+            id: "hydrangea_blue",
+            colorName: "블루·퍼플",
+            hex: "#5B6CD9",
+            w: -7,
+            wRatings: [-7],
+            xOverride: null,
+            tags: ["다정한_위로"],
+            floriography: {
+              primary: "진심 어린 공감, 포근한 연대",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: true
+            },
+            availability: "natural",
+            rarity: 2
+          }
+        ]
+      },
+      {
+        speciesId: "anemone",
+        speciesName: "아네모네",
+        baseForm: "부드러운 꽃잎과 대비되는 짙은 중심부가 돋보이는 화형",
+        y: 5,
+        yRatings: [5],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "겨울~봄(참고)",
+        petSafety: { level: "caution", text: "반려동물 주의: 섭취 시 구강·위장 자극 가능" },
+        sourceNotes: "제철 겨울~봄, 부정적 꽃말 혼재(참고)",
+        variants: [
+          {
+            id: "anemone_purple",
+            colorName: "퍼플",
+            hex: "#7B4FA8",
+            w: 7,
+            wRatings: [7],
+            xOverride: null,
+            tags: ["독보적_개성"],
+            floriography: {
+              primary: "기대와 설렘, 섬세한 감각",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: true
+            },
+            availability: "natural",
+            rarity: 3
+          }
+        ]
+      },
+      {
+        speciesId: "lisianthus",
+        speciesName: "리시안셔스",
+        baseForm: "하늘하늘한 프릴 꽃잎이 부드럽게 겹쳐진 형태",
+        y: 8,
+        yRatings: [8],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: null,
+        sourceNotes: "부드러운 프릴 화형(참고)",
+        variants: [
+          {
+            id: "lisianthus_lilac",
+            colorName: "연보라·화이트",
+            hex: "#D6C6EA",
+            w: -6,
+            wRatings: [-6],
+            xOverride: null,
+            tags: ["다정한_위로", "맑은_기품"],
+            floriography: {
+              primary: "변치 않는 다정함, 평온한 마음",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 1
+          }
+        ]
+      },
+      {
+        speciesId: "lily_of_valley",
+        speciesName: "은방울꽃",
+        baseForm: "작고 둥근 종 모양 꽃송이가 줄기를 따라 매달린 형태",
+        y: 6,
+        yRatings: [6],
+        scent: "달콤",
+        scentDetail: "달콤(강 · 참고)",
+        season: "봄(참고)",
+        petSafety: { level: "danger", text: "위험: 사람·반려동물 모두 독성(심장에 영향을 주는 성분)" },
+        sourceNotes: "제철 봄, 사람·반려동물 모두 독성(참고)",
+        variants: [
+          {
+            id: "lily_of_valley",
+            colorName: "화이트",
+            hex: "#F8FAF5",
+            w: 8,
+            wRatings: [8],
+            xOverride: -5,
+            tags: ["맑은_기품"],
+            floriography: {
+              primary: "틀림없이 찾아오는 행복, 순수함",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 5
+          }
+        ]
+      },
+      {
+        speciesId: "iris",
+        speciesName: "아이리스",
+        baseForm: "날렵하게 뻗은 잎과 입체적 곡선이 대비되는 구조적 화형",
+        y: -7,
+        yRatings: [-7],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: { level: "caution", text: "반려동물 주의: 특히 뿌리줄기 섭취 시 위장 자극" },
+        sourceNotes: "구조적 라인 화형(참고)",
+        variants: [
+          {
+            id: "iris_violet",
+            colorName: "블루·바이올렛",
+            hex: "#5A4FCF",
+            w: -4,
+            wRatings: [-4],
+            xOverride: null,
+            tags: ["맑은_기품", "열정과_에너지"],
+            floriography: {
+              primary: "좋은 소식, 지혜와 신뢰",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 2
+          }
+        ]
+      },
+      {
+        speciesId: "eryngium",
+        speciesName: "에린지움",
+        baseForm: "별 모양 포엽과 금속성 광택을 띤 날카로운 조형미",
+        y: -9,
+        yRatings: [-9],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: null,
+        handling: "취급 주의: 가시 있음",
+        sourceNotes: "가시 있음(참고)",
+        variants: [
+          {
+            id: "eryngium_blue",
+            colorName: "메탈릭 블루",
+            hex: "#6A7FA8",
+            w: 9,
+            wRatings: [9],
+            xOverride: null,
+            tags: ["독보적_개성"],
+            floriography: {
+              primary: "단단한 독립심, 나만의 고유한 빛",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 4
+          }
+        ]
+      },
+      {
+        speciesId: "lily",
+        speciesName: "백합",
+        baseForm: "크고 뚜렷한 6장의 꽃잎이 시원하게 뻗은 별 모양",
+        y: -6,
+        yRatings: [-6],
+        scent: "묵직",
+        scentDetail: "묵직(매우 강 · 참고)",
+        season: "",
+        petSafety: { level: "danger", text: "위험: 고양이에게 치명적(꽃가루·잎·꽃병 물 포함)" },
+        sourceNotes: "고양이에게 치명적(꽃가루 포함 · 참고)",
+        variants: [
+          {
+            id: "lily_casablanca",
+            colorName: "화이트 카사블랑카",
+            hex: "#FBFBF8",
+            w: -8,
+            wRatings: [-8],
+            xOverride: -5,
+            tags: ["맑은_기품"],
+            floriography: {
+              primary: "고귀한 기품, 순수하고 변함없는 마음",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 2
+          }
+        ]
+      },
+      {
+        speciesId: "rose",
+        speciesName: "장미",
+        baseForm: "우아한 곡선의 꽃잎이 나선형으로 겹겹이 말린 클래식 화형",
+        y: 6,
+        yRatings: [6],
+        scent: "가벼움",
+        scentDetail: "가벼움(참고)",
+        season: "",
+        petSafety: { level: "safe", text: "반려동물 비독성 식물로 분류" },
+        handling: "취급 주의: 가시 있음",
+        sourceNotes: "다색상 대표 품종(참고)",
+        variants: [
+          {
+            id: "rose_red",
+            colorName: "레드",
+            hex: "#C8102E",
+            w: -9,
+            wRatings: [-9],
+            xOverride: null,
+            tags: ["열정과_에너지"],
+            floriography: {
+              primary: "뜨거운 열정, 당당한 사랑과 기쁨",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 1
+          },
+          {
+            id: "rose_peach",
+            colorName: "피치·살구",
+            hex: "#FFB085",
+            w: -4,
+            wRatings: [-4],
+            xOverride: null,
+            tags: ["다정한_위로"],
+            floriography: {
+              primary: "따뜻한 감사, 온화한 진심",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 1
+          },
+          {
+            id: "rose_white",
+            colorName: "화이트",
+            hex: "#F7F5F0",
+            w: -6,
+            wRatings: [-6],
+            xOverride: -5,
+            tags: ["맑은_기품"],
+            floriography: {
+              primary: "순수한 존경, 새로운 시작",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 1
+          },
+          {
+            id: "rose_blue",
+            colorName: "블루",
+            hex: "#3F5FBF",
+            w: 9,
+            wRatings: [9],
+            xOverride: null,
+            tags: ["독보적_개성"],
+            floriography: {
+              primary: "기적, 포기하지 않는 꿈",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "dyed",
+            rarity: 3
+          },
+          {
+            id: "rose_black",
+            colorName: "딥버건디",
+            hex: "#4A0E1C",
+            w: 8,
+            wRatings: [8],
+            xOverride: -6,
+            tags: ["독보적_개성"],
+            floriography: {
+              primary: "변치 않는 깊은 신념, 영원한 약속",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 3
+          }
+        ]
+      },
+      {
+        speciesId: "tulip",
+        speciesName: "튤립",
+        baseForm: "단정하고 매끈한 컵 모양으로 깔끔하게 오므라든 실루엣",
+        y: 1,
+        yRatings: [1],
+        scent: "없음",
+        scentDetail: "없음(참고)",
+        season: "",
+        petSafety: { level: "caution", text: "반려동물 주의: 특히 구근 섭취 시 위장 자극" },
+        sourceNotes: "다색상 대표 품종(참고)",
+        variants: [
+          {
+            id: "tulip_yellow",
+            colorName: "옐로우",
+            hex: "#FFD400",
+            w: -6,
+            wRatings: [-6],
+            xOverride: null,
+            tags: ["열정과_에너지"],
+            floriography: {
+              primary: "햇살 같은 밝은 미소, 명랑한 기운",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: true
+            },
+            availability: "natural",
+            rarity: 1
+          },
+          {
+            id: "tulip_purple",
+            colorName: "퍼플",
+            hex: "#6B3FA0",
+            w: 5,
+            wRatings: [5],
+            xOverride: null,
+            tags: ["맑은_기품", "독보적_개성"],
+            floriography: {
+              primary: "깊이 있는 우아함, 변함없는 애정",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 2
+          },
+          {
+            id: "tulip_mango",
+            colorName: "망고",
+            hex: "#FF9F45",
+            w: 6,
+            wRatings: [6],
+            xOverride: null,
+            tags: ["다정한_위로", "독보적_개성"],
+            floriography: {
+              primary: "따스한 설렘, 은은하게 피어나는 호감",
+              source: "자체 작성 문구 · 공식 꽃말 출처 검수 전",
+              hasNegative: false
+            },
+            availability: "natural",
+            rarity: 2
+          }
+        ]
+      }
+    ];
+
+    const QUESTIONS = {
+      partA: [
+        {
+          id: "A1",
+          label: "A1. 손목 안쪽 혈관 색",
+          axes: ["X"],
+          options: [
+            { label: "초록빛에 가깝다", values: { X: 6 } },
+            { label: "푸른빛·보랏빛에 가깝다", values: { X: -6 } },
+            { label: "초록과 푸른빛이 섞여 보인다", values: { X: 0 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A2",
+          label: "A2. 더 잘 어울린다는 말을 듣는 액세서리",
+          axes: ["X"],
+          options: [
+            { label: "골드(옐로우·로즈골드)", values: { X: 6 } },
+            { label: "실버(화이트골드·플래티넘)", values: { X: -6 } },
+            { label: "둘 다 비슷하게 어울린다", values: { X: 0 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A3",
+          label: "A3. 햇볕을 오래 쬐었을 때 피부 반응",
+          axes: ["X"],
+          options: [
+            { label: "금방 갈색으로 그을리는 편이다", values: { X: 5 } },
+            { label: "붉어지고 잘 그을리지 않는 편이다", values: { X: -5 } },
+            { label: "중간 정도다", values: { X: 0 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A4",
+          label: "A4. 얼굴빛이 가장 화사해 보이는 옷 색감",
+          axes: ["X", "V", "Z"],
+          options: [
+            { label: "밝고 맑은 웜 (아이보리·코랄·밝은 옐로우)", values: { X: 7, V: 6, Z: 3 } },
+            { label: "깊고 차분한 웜 (카멜·브라운·카키)", values: { X: 7, V: -6, Z: -4 } },
+            { label: "밝고 부드러운 쿨 (라벤더·스카이블루·로즈핑크)", values: { X: -7, V: 6, Z: -4 } },
+            { label: "선명하고 깊은 쿨 (블랙·로열블루·와인)", values: { X: -7, V: -6, Z: 5 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A5",
+          label: "A5. 머리카락·눈동자와 피부색의 명도 대비",
+          axes: ["V", "Z"],
+          options: [
+            { label: "또렷한 대비가 느껴진다", values: { Z: 6, V: -3 } },
+            { label: "중간 정도다", values: { Z: 0, V: 0 } },
+            { label: "부드럽게 어우러지는 편이다", values: { Z: -6, V: 3 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A6",
+          label: "A6. 얼굴선의 전체 인상",
+          axes: ["Y"],
+          options: [
+            { label: "둥근 곡선 위주", values: { Y: 8 } },
+            { label: "곡선과 직선이 조화로운 혼합형", values: { Y: 0 } },
+            { label: "샤프한 직선 위주", values: { Y: -8 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A7",
+          label: "A7. 전체 골격·실루엣 느낌",
+          axes: ["Y"],
+          options: [
+            { label: "볼륨감 있는 곡선형", values: { Y: 6 } },
+            { label: "중간 정도", values: { Y: 0 } },
+            { label: "뼈대가 느껴지는 직선형", values: { Y: -6 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        }
+      ],
+      partB: [
+        {
+          id: "B1",
+          label: "B1. 퍼스널 컬러와 상관없이 지금 가장 끌리는 색",
+          axes: ["X", "V", "Z"],
+          options: [
+            { label: "햇살·피치·오렌지 계열", values: { X: 8, V: 4, Z: 5 } },
+            { label: "크림·베이지·카멜 계열", values: { X: 6, V: 2, Z: -6 } },
+            { label: "블루·라벤더·민트 계열", values: { X: -8, V: 3, Z: 2 } },
+            { label: "버건디·딥퍼플·블랙 계열", values: { X: -6, V: -9, Z: -1 } }
+          ]
+        },
+        {
+          id: "B2",
+          label: "B2. 방에 두고 싶은 꽃의 전체적인 톤",
+          axes: ["V", "Z"],
+          options: [
+            { label: "밝고 화사한 파스텔 톤", values: { V: 7, Z: -2 } },
+            { label: "생기 있고 선명한 원색 톤", values: { V: 0, Z: 7 } },
+            { label: "깊고 어두운 무드 톤", values: { V: -7, Z: -1 } },
+            { label: "차분하고 절제된 뉴트럴 톤", values: { V: 0, Z: -4 } }
+          ]
+        },
+        {
+          id: "B3",
+          label: "B3. 닮고 싶거나 가장 끌리는 동물 이미지",
+          axes: ["X", "Y", "Z", "W"],
+          options: [
+            { label: "골든리트리버 (친근함, 밝은 온기)", values: { X: 6, Y: 5, Z: 6, W: -7 } },
+            { label: "고양이 (유연함, 시크한 독립성)", values: { X: -4, Y: -5, Z: -4, W: 3 } },
+            { label: "사슴 (우아함, 맑고 여린 감성)", values: { X: -2, Y: 6, Z: -6, W: -3 } },
+            { label: "여우·흑표범 (강렬한 개성, 카리스마)", values: { X: 0, Y: -6, Z: 4, W: 7 } }
+          ]
+        },
+        {
+          id: "B4",
+          label: "B4. 가장 이상적으로 느끼는 휴일 풍경",
+          axes: ["X", "Y", "Z", "W"],
+          options: [
+            { label: "햇살 좋은 카페 테라스·피크닉", values: { X: 5, Y: 3, Z: 3, W: -5 } },
+            { label: "조용한 공간에서 독서·음악·다도", values: { X: -2, Y: 3, Z: -7, W: -3 } },
+            { label: "전시 관람·낯선 골목 탐방·새 취미", values: { X: 0, Y: -1, Z: 0, W: 7 } },
+            { label: "운동·드라이브 등 역동적인 활동", values: { X: -3, Y: -5, Z: 4, W: 1 } }
+          ]
+        },
+        {
+          id: "B5",
+          label: "B5. 평소 선호하는 패션·소품 스타일",
+          axes: ["Y", "Z", "W"],
+          options: [
+            { label: "클래식·미니멀 룩", values: { Y: -3, Z: -3, W: -6 } },
+            { label: "러블리·디테일이 살아있는 룩", values: { Y: 7, Z: 0, W: -2 } },
+            { label: "포인트 컬러·유니크한 실루엣", values: { Y: -4, Z: 3, W: 8 } }
+          ]
+        }
+      ],
+      tipi: [
+        { id: "TIPI1", text: "나는 내가 '외향적이고 열정적인' 사람이라고 생각한다.", trait: "E", reverse: false },
+        { id: "TIPI2", text: "나는 내가 '내성적이고 조용한' 사람이라고 생각한다.", trait: "E", reverse: true },
+        { id: "TIPI3", text: "나는 내가 '새로운 경험에 열려 있고 생각이 다채로운' 사람이라고 생각한다.", trait: "O", reverse: false },
+        { id: "TIPI4", text: "나는 내가 '관습적이고 창의적이지 않은' 사람이라고 생각한다.", trait: "O", reverse: true }
+      ],
+      b7Scent: {
+        id: "B7",
+        label: "B7. 선호하는 향기 계열 (벡터 외 보너스·필터 반영)",
+        options: [
+          { value: "가벼움", label: "깨끗하고 가벼운 생화 향" },
+          { value: "달콤", label: "달콤하고 풍성한 향" },
+          { value: "묵직", label: "우디·스파이시 등 묵직한 향" },
+          { value: "없음", label: "향 없는 꽃이 좋아요" }
+        ]
+      },
+      b8Keyword: {
+        id: "B8",
+        label: "B8. 지금 가장 울림을 주는 키워드 (보너스 반영)",
+        options: [
+          { value: "열정과_에너지", label: "#열정과_에너지" },
+          { value: "다정한_위로", label: "#다정한_위로" },
+          { value: "맑은_기품", label: "#맑은_기품" },
+          { value: "독보적_개성", label: "#독보적_개성" }
+        ]
+      }
+    };
+
+    /* Initial heuristic calibration constants; designed for empirical calibration with 30-50 reference photos */
+    const CALIBRATION = {
+      hSkinCenter: 55,
+      hSkinScale: 5,
+      lSkinCenter: 62,
+      lSkinScale: 9,
+      lHairCenter: 30,
+      lHairScale: 12,
+      contrastCenter: 40,
+      contrastScale: 12,
+      cSkinCenter: 22,
+      cSkinScale: 5,
+      curvatureCenter: 0.42,
+      curvatureScale: 0.14,
+      grayWorldWarnThreshold: 0.14,
+      minConfidenceThreshold: 0.5,
+      hueInterpPoints: [
+        [0, -3], [20, 0], [40, 6], [70, 9], [90, 10], [110, 6],
+        [150, 0], [200, -6], [250, -10], [300, -10], [330, -6], [360, -3]
+      ]
+    };
+
+    const SCORING = {
+      axes: ["X", "V", "Z", "Y", "W"],
+      axisMeta: {
+        X: { name: "색온도", short: "색온도", neg: "쿨", pos: "웜", negDesc: "쿨톤", posDesc: "웜톤", midDesc: "뉴트럴 톤" },
+        V: { name: "명도", short: "명도", neg: "딥(어두움)", pos: "라이트(밝음)", negDesc: "깊고 어두운 톤", posDesc: "밝은 톤", midDesc: "중간 밝기" },
+        Z: { name: "채도", short: "채도", neg: "뮤트(차분)", pos: "비비드(선명)", negDesc: "차분한 채도", posDesc: "선명한 채도", midDesc: "중간 채도" },
+        Y: { name: "화형·선", short: "형태", neg: "직선·구조적", pos: "곡선·풍성", negDesc: "직선적인 형태", posDesc: "곡선적인 형태", midDesc: "곡선과 직선이 섞인 형태" },
+        W: { name: "개성(개방성)", short: "개성", neg: "클래식", pos: "유니크", negDesc: "클래식한 분위기", posDesc: "유니크한 분위기", midDesc: "균형 잡힌 분위기" }
+      },
+      defaultAlpha: 0.5,
+      minActiveAxes: 3, // cosine similarity on fewer axes collapses to ties (1 axis => every score is +1 or -1)
+      monteCarloSamples: 20000,
+      bonusTagMatch: 0.02,
+      bonusScentMatch: 0.01,
+      penaltyStrongScentWhenNoScent: -0.10,
+      rarityLabels: {
+        1: "구하기 쉬움 (매우 흔함)",
+        2: "구하기 쉬움",
+        3: "보통 (계절·매장별 상이)",
+        4: "구하기 어려움 (사전 예약 권장)",
+        5: "구하기 매우 어려움 (희소 계절 품종)"
+      }
+    };
+
+    /* =========================================================================
+       2. COLOR SCIENCE (sRGB -> CIELAB D65) & FLOWER CATALOG STANDARDIZATION
+       ========================================================================= */
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    // Korean particle selection based on the final consonant of the last Hangul syllable
+    function hasBatchim(word) {
+      const hangul = String(word).replace(/[^가-힣]/g, "");
+      if (!hangul) return false;
+      return (hangul.charCodeAt(hangul.length - 1) - 0xac00) % 28 !== 0;
+    }
+
+    function particle(word, pair) {
+      const [withBatchim, withoutBatchim] = pair.split("/");
+      return hasBatchim(word) ? withBatchim : withoutBatchim;
+    }
+
+    function countActiveAxes(vec) {
+      if (!vec) return 0;
+      return ["X", "V", "Z", "Y", "W"].filter((ax) => Number.isFinite(vec[ax])).length;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "").trim();
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function srgbToLinear(c8) {
+      const u = c8 / 255;
+      return u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4);
+    }
+
+    function rgbToLab(r, g, b) {
+      const rl = srgbToLinear(r);
+      const gl = srgbToLinear(g);
+      const bl = srgbToLinear(b);
+
+      // sRGB to XYZ (D65)
+      const X = 0.4124564 * rl + 0.3575761 * gl + 0.1804375 * bl;
+      const Y = 0.2126729 * rl + 0.7151522 * gl + 0.0721750 * bl;
+      const Z = 0.0193339 * rl + 0.1191920 * gl + 0.9503041 * bl;
+
+      // D65 Reference White
+      const Xn = 0.95047;
+      const Yn = 1.00000;
+      const Zn = 1.08883;
+
+      const delta = 6 / 29;
+      const f = (t) => (t > Math.pow(delta, 3) ? Math.cbrt(t) : t / (3 * delta * delta) + 4 / 29);
+
+      const fx = f(X / Xn);
+      const fy = f(Y / Yn);
+      const fz = f(Z / Zn);
+
+      const L = 116 * fy - 16;
+      const a = 500 * (fx - fy);
+      const bVal = 200 * (fy - fz);
+      const C = Math.hypot(a, bVal);
+      const h = ((Math.atan2(bVal, a) * 180) / Math.PI + 360) % 360;
+
+      return { L, a, b: bVal, C, h };
+    }
+
+    function interpHue(h) {
+      const pts = CALIBRATION.hueInterpPoints;
+      const wrapped = ((h % 360) + 360) % 360;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [h0, v0] = pts[i];
+        const [h1, v1] = pts[i + 1];
+        if (wrapped >= h0 && wrapped <= h1) {
+          const t = (wrapped - h0) / (h1 - h0);
+          return v0 + t * (v1 - v0);
+        }
+      }
+      return -3;
+    }
+
+    function computeFlowerRawVector(species, variant) {
+      const { r, g, b } = hexToRgb(variant.hex);
+      const lab = rgbToLab(r, g, b);
+      const autoX = interpHue(lab.h) * Math.min(1, lab.C / 25);
+      const X = variant.xOverride !== null && variant.xOverride !== undefined ? variant.xOverride : autoX;
+      const V = clamp((lab.L - 55) / 4.5, -10, 10);
+      const Z = clamp((lab.C - 40) / 4, -10, 10);
+
+      const yAvg =
+        species.yRatings && species.yRatings.length > 0
+          ? species.yRatings.reduce((acc, v) => acc + v, 0) / species.yRatings.length
+          : species.y;
+      const wAvg =
+        variant.wRatings && variant.wRatings.length > 0
+          ? variant.wRatings.reduce((acc, v) => acc + v, 0) / variant.wRatings.length
+          : variant.w;
+
+      return { X, V, Z, Y: yAvg, W: wAvg, lab };
+    }
+
+    function buildStandardizedCatalog() {
+      const flat = [];
+      for (const sp of FLOWERS) {
+        for (const v of sp.variants) {
+          const raw = computeFlowerRawVector(sp, v);
+          flat.push({
+            ...v,
+            speciesId: sp.speciesId,
+            speciesName: sp.speciesName,
+            baseForm: sp.baseForm,
+            scent: sp.scent,
+            scentDetail: sp.scentDetail,
+            season: sp.season,
+            petSafety: sp.petSafety,
+            handling: sp.handling || null,
+            sourceNotes: sp.sourceNotes,
+            rawVector: { X: raw.X, V: raw.V, Z: raw.Z, Y: raw.Y, W: raw.W },
+            lab: raw.lab
+          });
+        }
+      }
+
+      const stats = {};
+      for (const axis of SCORING.axes) {
+        const vals = flat.map((item) => item.rawVector[axis]);
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / vals.length;
+        const sd = Math.sqrt(variance) || 1;
+        stats[axis] = { mean, sd };
+      }
+
+      for (const item of flat) {
+        item.zVector = {};
+        for (const axis of SCORING.axes) {
+          item.zVector[axis] = (item.rawVector[axis] - stats[axis].mean) / stats[axis].sd;
+        }
+      }
+
+      return { items: flat, stats };
+    }
+
+    const CATALOG = buildStandardizedCatalog();
+
+    /* =========================================================================
+       3. DETERMINISTIC PRNG & MONTE CARLO QUESTION STANDARDIZATION (20,000)
+       ========================================================================= */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function computeRawPartA(answers) {
+      const sums = { X: 0, V: 0, Z: 0, Y: 0 };
+      const counts = { X: 0, V: 0, Z: 0, Y: 0 };
+
+      for (const q of QUESTIONS.partA) {
+        const optIdx = answers[q.id];
+        if (optIdx === undefined || optIdx === null) continue;
+        const opt = q.options[optIdx];
+        if (!opt || !opt.values) continue; // "잘 모르겠어요" excluded from average
+        for (const axis of q.axes) {
+          sums[axis] += opt.values[axis] || 0;
+          counts[axis] += 1;
+        }
+      }
+
+      return {
+        X: counts.X > 0 ? sums.X / counts.X : null,
+        V: counts.V > 0 ? sums.V / counts.V : null,
+        Z: counts.Z > 0 ? sums.Z / counts.Z : null,
+        Y: counts.Y > 0 ? sums.Y / counts.Y : null,
+        W: null
+      };
+    }
+
+    function computeRawPartB(answers) {
+      const sums = { X: 0, V: 0, Z: 0, Y: 0, W: 0 };
+      const counts = { X: 0, V: 0, Z: 0, Y: 0, W: 0 };
+
+      for (const q of QUESTIONS.partB) {
+        const optIdx = answers[q.id];
+        if (optIdx === undefined || optIdx === null) continue;
+        const opt = q.options[optIdx];
+        if (!opt || !opt.values) continue;
+        for (const axis of q.axes) {
+          sums[axis] += opt.values[axis] || 0;
+          counts[axis] += 1;
+        }
+      }
+
+      const t1 = answers.TIPI1;
+      const t2 = answers.TIPI2;
+      const t3 = answers.TIPI3;
+      const t4 = answers.TIPI4;
+
+      if (t1 && t2) {
+        const E = (t1 + (8 - t2)) / 2;
+        sums.Z += (E - 4) * 2.5;
+        counts.Z += 1;
+      }
+      if (t3 && t4) {
+        const O = (t3 + (8 - t4)) / 2;
+        sums.W += (O - 4) * 2.5;
+        counts.W += 1;
+      }
+
+      return {
+        X: counts.X > 0 ? sums.X / counts.X : null,
+        V: counts.V > 0 ? sums.V / counts.V : null,
+        Z: counts.Z > 0 ? sums.Z / counts.Z : null,
+        Y: counts.Y > 0 ? sums.Y / counts.Y : null,
+        W: counts.W > 0 ? sums.W / counts.W : null
+      };
+    }
+
+    function buildQuestionNormStats() {
+      const rng = mulberry32(202602);
+      const N = SCORING.monteCarloSamples;
+
+      const partAAxes = ["X", "V", "Z", "Y"];
+      const partBAxes = ["X", "V", "Z", "Y", "W"];
+
+      const accA = { X: [], V: [], Z: [], Y: [] };
+      const accB = { X: [], V: [], Z: [], Y: [], W: [] };
+
+      for (let i = 0; i < N; i++) {
+        const ansA = {};
+        for (const q of QUESTIONS.partA) {
+          // Exclude "잘 모르겠어요" (last option)
+          const validLen = q.options.length - 1;
+          ansA[q.id] = Math.floor(rng() * validLen);
+        }
+        const rawA = computeRawPartA(ansA);
+        for (const ax of partAAxes) accA[ax].push(rawA[ax]);
+
+        const ansB = {};
+        for (const q of QUESTIONS.partB) {
+          ansB[q.id] = Math.floor(rng() * q.options.length);
+        }
+        ansB.TIPI1 = Math.floor(rng() * 7) + 1;
+        ansB.TIPI2 = Math.floor(rng() * 7) + 1;
+        ansB.TIPI3 = Math.floor(rng() * 7) + 1;
+        ansB.TIPI4 = Math.floor(rng() * 7) + 1;
+        const rawB = computeRawPartB(ansB);
+        for (const ax of partBAxes) accB[ax].push(rawB[ax]);
+      }
+
+      const calcStats = (arr) => {
+        const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const variance = arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / arr.length;
+        return { mean, sd: Math.sqrt(variance) || 1 };
+      };
+
+      const statsA = {};
+      for (const ax of partAAxes) statsA[ax] = calcStats(accA[ax]);
+
+      const statsB = {};
+      for (const ax of partBAxes) statsB[ax] = calcStats(accB[ax]);
+
+      return { partA: statsA, partB: statsB };
+    }
+
+    const QUESTION_STATS = buildQuestionNormStats();
+
+    function standardizePartA(rawA) {
+      const z = { X: null, V: null, Z: null, Y: null, W: null };
+      for (const ax of ["X", "V", "Z", "Y"]) {
+        if (rawA[ax] !== null && rawA[ax] !== undefined) {
+          z[ax] = (rawA[ax] - QUESTION_STATS.partA[ax].mean) / QUESTION_STATS.partA[ax].sd;
+        }
+      }
+      return z;
+    }
+
+    function standardizePartB(rawB) {
+      const z = { X: null, V: null, Z: null, Y: null, W: null };
+      for (const ax of ["X", "V", "Z", "Y", "W"]) {
+        if (rawB[ax] !== null && rawB[ax] !== undefined) {
+          z[ax] = (rawB[ax] - QUESTION_STATS.partB[ax].mean) / QUESTION_STATS.partB[ax].sd;
+        }
+      }
+      return z;
+    }
+
+    /* =========================================================================
+       4. SIMILARITY, SCORING, AND EXPLANATION ENGINE
+       ========================================================================= */
+    function cosineSimilarity(uVec, fVec) {
+      if (!uVec) return 0;
+      let dot = 0;
+      let normU = 0;
+      let normF = 0;
+      let activeAxes = 0;
+
+      for (const ax of SCORING.axes) {
+        const u = uVec[ax];
+        const f = fVec[ax];
+        if (u !== null && u !== undefined && f !== null && f !== undefined) {
+          dot += u * f;
+          normU += u * u;
+          normF += f * f;
+          activeAxes += 1;
+        }
+      }
+
+      if (activeAxes === 0 || normU === 0 || normF === 0) return 0;
+      return dot / (Math.sqrt(normU) * Math.sqrt(normF));
+    }
+
+    function computeSubjectiveBonus(flower, b7Scent, b8Keyword) {
+      let bonus = 0;
+      if (b8Keyword && flower.tags.includes(b8Keyword)) {
+        bonus += SCORING.bonusTagMatch;
+      }
+      if (b7Scent) {
+        if (b7Scent === "없음") {
+          if (flower.scent === "없음") {
+            bonus += SCORING.bonusScentMatch;
+          } else if (flower.scentDetail.startsWith("달콤(강") || flower.scent === "묵직") {
+            bonus += SCORING.penaltyStrongScentWhenNoScent;
+          }
+        } else if (flower.scent === b7Scent) {
+          bonus += SCORING.bonusScentMatch;
+        }
+      }
+      return bonus;
+    }
+
+    function toMatchPercent(score) {
+      return clamp(Math.round(50 + 50 * score), 0, 100);
+    }
+
+    // One place that scores a flower, used by ranking and by cards (so variant tabs show the same numbers)
+    function scoreFlower(flower, { uObj = null, uSubj = null, alpha = 0.5, mode = "both", b7Scent = null, b8Keyword = null } = {}) {
+      const simObj = uObj ? cosineSimilarity(uObj, flower.zVector) : 0;
+      const bonus = uSubj ? computeSubjectiveBonus(flower, b7Scent, b8Keyword) : 0;
+      const simSubjBase = uSubj ? cosineSimilarity(uSubj, flower.zVector) : 0;
+      const simSubj = simSubjBase + bonus;
+
+      let sCombined;
+      if (mode === "photo_only") {
+        sCombined = simObj;
+      } else if (mode === "subj_only") {
+        sCombined = simSubj;
+      } else {
+        // Bonus is added to the final score at full size (not shrunk by alpha), except at "appearance 100%"
+        sCombined = (1 - alpha) * simObj + alpha * simSubjBase + (alpha > 0 ? bonus : 0);
+      }
+      return { simObj, simSubj, sCombined };
+    }
+
+    function rankFlowers(opts = {}) {
+      const evaluated = CATALOG.items.map((flower) => {
+        const sc = scoreFlower(flower, opts);
+        return {
+          flower,
+          ...sc,
+          pctObj: toMatchPercent(sc.simObj),
+          pctSubj: toMatchPercent(sc.simSubj),
+          pctCombined: toMatchPercent(sc.sCombined)
+        };
+      });
+
+      const byObj = [...evaluated].sort((a, b) => b.simObj - a.simObj);
+      const bySubj = [...evaluated].sort((a, b) => b.simSubj - a.simSubj);
+      const byCombined = [...evaluated].sort((a, b) => b.sCombined - a.sCombined);
+
+      return { evaluated, byObj, bySubj, byCombined };
+    }
+
+    const NEUTRAL_Z = 0.35;
+
+    function axisDesc(ax, val) {
+      const meta = SCORING.axisMeta[ax];
+      if (Math.abs(val) < NEUTRAL_Z) return meta.midDesc;
+      return val > 0 ? meta.posDesc : meta.negDesc;
+    }
+
+    function generateComparisonText(userVec, flowerZVec) {
+      const diffs = [];
+      for (const ax of SCORING.axes) {
+        const u = userVec ? userVec[ax] : null;
+        const f = flowerZVec[ax];
+        if (Number.isFinite(u) && Number.isFinite(f)) {
+          diffs.push({ ax, diff: Math.abs(u - f), u, f });
+        }
+      }
+
+      if (diffs.length < 3) {
+        return "측정된 색채·형태 지표와 조화를 이루는 꽃입니다.";
+      }
+
+      diffs.sort((a, b) => a.diff - b.diff);
+      // "Most similar" only counts axes where the user and the flower land on the same side
+      const similar = diffs.filter((d) => axisDesc(d.ax, d.u) === axisDesc(d.ax, d.f)).slice(0, 2);
+      const usedAxes = new Set(similar.map((d) => d.ax));
+      const far = [...diffs].reverse().find((d) => !usedAxes.has(d.ax)) || diffs[diffs.length - 1];
+      let similarSentence;
+      if (similar.length === 2) {
+        const s1 = axisDesc(similar[0].ax, similar[0].f);
+        const s2 = axisDesc(similar[1].ax, similar[1].f);
+        similarSentence = `나와 가장 닮은 점은 <strong>${s1}</strong>${particle(s1, "과/와")} <strong>${s2}</strong>${particle(s2, "이에요/예요")}.`;
+      } else if (similar.length === 1) {
+        const s1 = axisDesc(similar[0].ax, similar[0].f);
+        similarSentence = `나와 가장 닮은 점은 <strong>${s1}</strong>${particle(s1, "이에요/예요")}.`;
+      } else {
+        similarSentence = "축마다 방향은 조금씩 다르지만, 전체 균형이 가장 잘 맞는 꽃이에요.";
+      }
+      const axName = SCORING.axisMeta[far.ax].short;
+      const uDesc = axisDesc(far.ax, far.u);
+      const fDesc = axisDesc(far.ax, far.f);
+      const uNeutral = Math.abs(far.u) < NEUTRAL_Z;
+      const fNeutral = Math.abs(far.f) < NEUTRAL_Z;
+
+      let farSentence;
+      if (uNeutral && fNeutral) {
+        farSentence = `<strong>${axName}</strong>${particle(axName, "은/는")} 둘 다 중간이라 큰 차이가 없어요.`;
+      } else if (!uNeutral && !fNeutral && Math.sign(far.u) === Math.sign(far.f)) {
+        const flowerStronger = Math.abs(far.f) > Math.abs(far.u);
+        farSentence = `<strong>${axName}</strong>${particle(axName, "은/는")} 둘 다 ${fDesc} 쪽이지만, 꽃이 ${flowerStronger ? "더 뚜렷해요" : "더 은은해요"}.`;
+      } else if (!uNeutral && !fNeutral) {
+        farSentence = `<strong>${axName}</strong>${particle(axName, "은/는")} 나는 ${uDesc}, 꽃은 ${fDesc}${particle(fDesc, "이라/라")} 서로 대비를 이뤄요.`;
+      } else {
+        farSentence = `<strong>${axName}</strong>${particle(axName, "은/는")} 나는 ${uDesc}, 꽃은 ${fDesc}${particle(fDesc, "이라/라")} 결이 조금 달라요.`;
+      }
+
+      return `${similarSentence} ${farSentence}`;
+    }
+
+    // Describe each flower by its own two most pronounced axes (instead of one sentence shared by all flowers)
+    function flowerTraitSentence(flower) {
+      const top = SCORING.axes
+        .map((ax) => ({ ax, v: flower.zVector[ax] }))
+        .sort((a, b) => Math.abs(b.v) - Math.abs(a.v))
+        .slice(0, 2)
+        .map((o) => axisDesc(o.ax, o.v));
+      return `${flower.baseForm}에 ${flower.colorName} 색이 더해져, ${top[0]}${particle(top[0], "과/와")} ${top[1]}${particle(top[1], "이/가")} 돋보이는 꽃이에요.`;
+    }
+
+    function getStoryText(flower) {
+      if (!flower.floriography.hasNegative) {
+        return {
+          title: `꽃 메시지: “${flower.floriography.primary}”`,
+          body: flowerTraitSentence(flower),
+          source: flower.floriography.source
+        };
+      }
+      // Flowers whose traditional meanings include negative ones: lead with mood keywords
+      const tagLabels = flower.tags.map((t) => `#${t}`).join(" · ");
+      return {
+        title: `핵심 무드 키워드: ${tagLabels}`,
+        body: `${flowerTraitSentence(flower)} 전해지는 꽃말 해석이 다양해서 “${flower.floriography.primary}” 같은 무드 중심으로 안내해요.`,
+        source: flower.floriography.source
+      };
+    }
+
+    function renderPetChip(flower) {
+      const p = flower.petSafety;
+      if (!p) return "";
+      const cls = p.level === "danger" ? "pet-warn" : p.level === "caution" ? "pet-caution" : "pet-safe";
+      return `<span class="meta-chip ${cls}">${p.text} (참고)</span>`;
+    }
+
+    function getSubstituteFlowers(targetFlower, count = 2) {
+      return CATALOG.items
+        .filter((f) => f.speciesId !== targetFlower.speciesId)
+        .map((f) => {
+          let distSq = 0;
+          for (const ax of SCORING.axes) {
+            distSq += Math.pow(f.zVector[ax] - targetFlower.zVector[ax], 2);
+          }
+          return { flower: f, dist: Math.sqrt(distSq) };
+        })
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, count)
+        .map((item) => `${item.flower.speciesName}(${item.flower.colorName})`);
+    }
+
+    /* =========================================================================
+       5. APPLICATION STATE & PRIVACY-SAFE MEMORY MANAGEMENT
+       ========================================================================= */
+    const state = {
+      activeTab: "photo", // "photo" | "quiz" | "both"
+      consentChecked: false,
+      wbPickingMode: false,
+      wbPoint: null, // { x, y } in image coordinates
+      photoImage: null, // HTMLImageElement (memory only)
+      photoAnalysis: null, // { uObj, confidences, metrics, swatches, warnings, profileLabels }
+      partAAnswers: {},
+      partBAnswers: {
+        TIPI1: null,
+        TIPI2: null,
+        TIPI3: null,
+        TIPI4: null,
+        B7: null,
+        B8: null
+      },
+      alpha: SCORING.defaultAlpha,
+      lastResultMode: null, // "section1" | "section2_subj" | "section2_both" | "section3"
+      cardVariantOverrides: {} // cardKey -> variantId
+    };
+
+    // hostId -> function that re-renders only the cards area of that result section
+    const resultRenderers = {};
+
+    let faceLandmarkerInstance = null;
+    let faceLandmarkerLoading = null;
+
+    async function getFaceLandmarker() {
+      if (faceLandmarkerInstance) return faceLandmarkerInstance;
+      if (faceLandmarkerLoading) return faceLandmarkerLoading;
+
+      faceLandmarkerLoading = (async () => {
+        const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+        const filesetResolver = await vision.FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        const makeOptions = (delegate) => ({
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+            delegate
+          },
+          outputFaceBlendshapes: false,
+          outputFacialTransformationMatrixes: false,
+          numFaces: 3
+        });
+        try {
+          faceLandmarkerInstance = await vision.FaceLandmarker.createFromOptions(filesetResolver, makeOptions("GPU"));
+        } catch (gpuErr) {
+          // Devices without WebGL/GPU support: retry on CPU
+          faceLandmarkerInstance = await vision.FaceLandmarker.createFromOptions(filesetResolver, makeOptions("CPU"));
+        }
+        return faceLandmarkerInstance;
+      })();
+
+      // If loading failed (e.g. offline), allow a later retry instead of caching the failure
+      faceLandmarkerLoading.catch(() => {
+        faceLandmarkerLoading = null;
+      });
+      return faceLandmarkerLoading;
+    }
+
+    function wipePhotoData(reasonText = "") {
+      if (state.photoImage) {
+        state.photoImage.src = "";
+        state.photoImage = null;
+      }
+      state.photoAnalysis = null;
+      state.wbPickingMode = false;
+      state.wbPoint = null;
+      state.cardVariantOverrides = {};
+
+      // Clear the preview canvas pixels too (hiding the panel alone would leave the image in memory)
+      const previewCanvas = document.getElementById("photo-preview-canvas");
+      if (previewCanvas) {
+        const pctx = previewCanvas.getContext("2d");
+        pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+        previewCanvas.width = 0;
+        previewCanvas.height = 0;
+      }
+      const swatchHost = document.getElementById("photo-swatches");
+      if (swatchHost) swatchHost.innerHTML = "";
+      const warnHost = document.getElementById("photo-warnings");
+      if (warnHost) warnHost.innerHTML = "";
+
+      const fileInput = document.getElementById("photo-file-input");
+      if (fileInput) fileInput.value = "";
+
+      const workspace = document.getElementById("photo-workspace");
+      if (workspace) workspace.classList.add("hidden");
+
+      const statusEl = document.getElementById("photo-status-msg");
+      if (statusEl) {
+        statusEl.textContent = reasonText || "";
+        statusEl.className = reasonText ? "notice-box info" : "hidden";
+      }
+
+      document.getElementById("result-section-1").classList.add("hidden");
+      document.getElementById("result-section-3").classList.add("hidden");
+      document.getElementById("supplement-parta-3").classList.add("hidden");
+    }
+
+    /* =========================================================================
+       6. PHOTO COLOR & LANDMARK ANALYSIS PIPELINE
+       ========================================================================= */
+    function median(arr) {
+      if (!arr || arr.length === 0) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function samplePatchLab(imageData, cx, cy, radiusPx, trimRatio = 0.1) {
+      const { width, height, data } = imageData;
+      const samples = [];
+      const x0 = Math.max(0, Math.floor(cx - radiusPx));
+      const x1 = Math.min(width - 1, Math.ceil(cx + radiusPx));
+      const y0 = Math.max(0, Math.floor(cy - radiusPx));
+      const y1 = Math.min(height - 1, Math.ceil(cy + radiusPx));
+
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (Math.hypot(x - cx, y - cy) <= radiusPx) {
+            const idx = (y * width + x) * 4;
+            const lab = rgbToLab(data[idx], data[idx + 1], data[idx + 2]);
+            samples.push({ ...lab, r8: data[idx], g8: data[idx + 1], b8: data[idx + 2] }); // RGB kept under r8/g8/b8 so Lab b* is not overwritten
+          }
+        }
+      }
+
+      if (samples.length === 0) return null;
+
+      samples.sort((a, b) => a.L - b.L);
+      const cut = Math.floor(samples.length * trimRatio);
+      const trimmed = samples.slice(cut, Math.max(cut + 1, samples.length - cut));
+
+      const L = median(trimmed.map((s) => s.L));
+      const a = median(trimmed.map((s) => s.a));
+      const b = median(trimmed.map((s) => s.b));
+      const C = Math.hypot(a, b);
+      const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+      const rMed = Math.round(median(trimmed.map((s) => s.r8)));
+      const gMed = Math.round(median(trimmed.map((s) => s.g8)));
+      const bMed = Math.round(median(trimmed.map((s) => s.b8)));
+      const hex = `#${[rMed, gMed, bMed].map((v) => clamp(v, 0, 255).toString(16).padStart(2, "0")).join("")}`;
+
+      const lSpread = trimmed[trimmed.length - 1].L - trimmed[0].L;
+      return { L, a, b, C, h, hex, count: trimmed.length, lSpread };
+    }
+
+    function applyWhiteBalance(ctx, width, height, wbPoint) {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+
+      if (wbPoint) {
+        // von Kries diagonal adaptation from clicked white paper patch
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        let cnt = 0;
+        for (let dy = -3; dy <= 3; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const px = clamp(Math.round(wbPoint.x + dx), 0, width - 1);
+            const py = clamp(Math.round(wbPoint.y + dy), 0, height - 1);
+            const idx = (py * width + px) * 4;
+            rSum += srgbToLinear(data[idx]);
+            gSum += srgbToLinear(data[idx + 1]);
+            bSum += srgbToLinear(data[idx + 2]);
+            cnt++;
+          }
+        }
+        const rw = Math.max(0.05, rSum / cnt);
+        const gw = Math.max(0.05, gSum / cnt);
+        const bw = Math.max(0.05, bSum / cnt);
+        const yw = 0.2126 * rw + 0.7152 * gw + 0.0722 * bw;
+
+        const gainR = clamp(yw / rw, 0.5, 2.0);
+        const gainG = clamp(yw / gw, 0.5, 2.0);
+        const gainB = clamp(yw / bw, 0.5, 2.0);
+
+        const toSrgb = (lin) => {
+          const c = clamp(lin, 0, 1);
+          return Math.round((c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255);
+        };
+
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = toSrgb(srgbToLinear(data[i]) * gainR);
+          data[i + 1] = toSrgb(srgbToLinear(data[i + 1]) * gainG);
+          data[i + 2] = toSrgb(srgbToLinear(data[i + 2]) * gainB);
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return { method: "von Kries 흰 종이 보정 적용됨", castBias: 0.02, highBias: false };
+      }
+
+      // Fallback: gray-world color cast estimation
+      let rAvg = 0;
+      let gAvg = 0;
+      let bAvg = 0;
+      const totalPixels = width * height;
+      for (let i = 0; i < data.length; i += 4) {
+        rAvg += srgbToLinear(data[i]);
+        gAvg += srgbToLinear(data[i + 1]);
+        bAvg += srgbToLinear(data[i + 2]);
+      }
+      rAvg /= totalPixels;
+      gAvg /= totalPixels;
+      bAvg /= totalPixels;
+      const lum = Math.max(0.05, (rAvg + gAvg + bAvg) / 3);
+      const castBias = Math.hypot((rAvg - gAvg) / lum, (bAvg - gAvg) / lum);
+
+      // Estimate only. Gray-world correction is NOT applied automatically: a colored background
+      // (e.g. a blue wall) would otherwise shift the skin hue and flip the warm/cool reading.
+      // Pixel correction happens only when the user marks a white paper reference (von Kries above).
+      return {
+        method: "자동 보정 없음 · 조명 색편향 추정만 수행",
+        castBias,
+        highBias: castBias > CALIBRATION.grayWorldWarnThreshold
+      };
+    }
+
+    function computeJawlineCurvature(landmarks, width, height) {
+      // Lower jawline landmarks from right gonion -> chin -> left gonion
+      const jawIndices = [172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397];
+      const pts = jawIndices.map((idx) => ({
+        x: landmarks[idx].x * width,
+        y: landmarks[idx].y * height
+      }));
+
+      const angles = [];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const v1x = pts[i].x - pts[i - 1].x;
+        const v1y = pts[i].y - pts[i - 1].y;
+        const v2x = pts[i + 1].x - pts[i].x;
+        const v2y = pts[i + 1].y - pts[i].y;
+        const dot = v1x * v2x + v1y * v2y;
+        const mag = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+        if (mag > 1e-5) {
+          angles.push(Math.acos(clamp(dot / mag, -1, 1)));
+        }
+      }
+
+      const meanAngle = angles.reduce((a, b) => a + b, 0) / (angles.length || 1);
+      const sdAngle = Math.sqrt(
+        angles.reduce((a, b) => a + Math.pow(b - meanAngle, 2), 0) / (angles.length || 1)
+      );
+      // Evenly distributed turning angles (low CV) => higher smoothness/curvature
+      const cv = sdAngle / (meanAngle || 1);
+      const smoothness = clamp(1 - cv, 0, 1);
+
+      const faceWidth = Math.hypot(
+        (landmarks[454].x - landmarks[234].x) * width,
+        (landmarks[454].y - landmarks[234].y) * height
+      );
+      const faceHeight = Math.hypot(
+        (landmarks[152].x - landmarks[10].x) * width,
+        (landmarks[152].y - landmarks[10].y) * height
+      );
+      const ratio = faceWidth / (faceHeight || 1);
+      // Combine smoothness (70%) and width-to-height ratio (30%)
+      return 0.7 * smoothness + 0.3 * clamp((ratio - 0.55) / 0.35, 0, 1);
+    }
+
+    async function analyzeUploadedPhoto() {
+      if (!state.photoImage) return;
+
+      const statusEl = document.getElementById("photo-status-msg");
+      statusEl.textContent = "얼굴 랜드마크 및 색채 프로필을 분석 중입니다...";
+      statusEl.className = "notice-box info";
+
+      const img = state.photoImage;
+      const maxDim = 640;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * scale);
+      const h = Math.round(img.naturalHeight * scale);
+
+      const previewCanvas = document.getElementById("photo-preview-canvas");
+      previewCanvas.width = w;
+      previewCanvas.height = h;
+      const ctx = previewCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+
+      // Step 3: White balance calibration before landmark/color sampling
+      const wbInfo = applyWhiteBalance(ctx, w, h, state.wbPoint);
+
+      // Step 2: Face detection via MediaPipe Face Landmarker
+      let detectionResult;
+      try {
+        const landmarker = await getFaceLandmarker();
+        detectionResult = landmarker.detect(previewCanvas);
+      } catch (err) {
+        statusEl.textContent =
+          "얼굴 분석 모델 로드에 실패했습니다(네트워크 연결 확인 필요). '② 질문만' 탭을 이용하거나 잠시 후 다시 시도해 주세요.";
+        statusEl.className = "notice-box danger";
+        return;
+      }
+
+      const faces = detectionResult.faceLandmarks || [];
+      if (faces.length === 0) {
+        wipePhotoData("얼굴이 감지되지 않았습니다. 정면 얼굴이 잘 보이는 자연광 사진으로 다시 업로드해 주세요.");
+        return;
+      }
+      if (faces.length >= 2) {
+        wipePhotoData("2명 이상의 얼굴이 감지되었습니다. 본인 혼자 나온 정면 사진만 업로드해 주세요.");
+        return;
+      }
+
+      const lm = faces[0];
+      const correctedImgData = ctx.getImageData(0, 0, w, h);
+
+      // Face bounding metrics
+      const faceWidthPx = Math.abs(lm[454].x - lm[234].x) * w;
+      const patchRadius = Math.max(4, Math.round(faceWidthPx * 0.045));
+
+      // Step 4: Skin sampling (left cheek 118, right cheek 347, forehead center 151)
+      const leftCheek = samplePatchLab(correctedImgData, lm[118].x * w, lm[118].y * h, patchRadius, 0.1);
+      const rightCheek = samplePatchLab(correctedImgData, lm[347].x * w, lm[347].y * h, patchRadius, 0.1);
+      const forehead = samplePatchLab(correctedImgData, lm[151].x * w, lm[151].y * h, patchRadius, 0.1);
+
+      const skinPatches = [leftCheek, rightCheek, forehead].filter(Boolean);
+      const L_skin = median(skinPatches.map((p) => p.L));
+      const a_skin = median(skinPatches.map((p) => p.a));
+      const b_skin = median(skinPatches.map((p) => p.b));
+      const C_skin = Math.hypot(a_skin, b_skin);
+      const h_skin = ((Math.atan2(b_skin, a_skin) * 180) / Math.PI + 360) % 360;
+      const skinHex = leftCheek ? leftCheek.hex : "#E5B89B";
+
+      // Iris sampling (landmarks 468..477)
+      let L_iris = 25;
+      let irisHex = "#2E241E";
+      let irisDetected = false;
+      if (lm.length >= 478) {
+        const irisR = Math.max(2, Math.round(Math.hypot((lm[469].x - lm[471].x) * w, (lm[469].y - lm[471].y) * h) * 0.42));
+        const leftIris = samplePatchLab(correctedImgData, lm[468].x * w, lm[468].y * h, irisR, 0.2);
+        const rightIris = samplePatchLab(correctedImgData, lm[473].x * w, lm[473].y * h, irisR, 0.2);
+        const irises = [leftIris, rightIris].filter(Boolean);
+        if (irises.length > 0) {
+          L_iris = median(irises.map((p) => p.L));
+          irisHex = irises[0].hex;
+          irisDetected = true;
+        }
+      }
+
+      // Hair sampling (above forehead landmark 10 & upper temples 54, 284)
+      const bgSample = samplePatchLab(correctedImgData, 8, 8, 5, 0.1);
+      const hairCandidates = [
+        { x: lm[10].x * w, y: Math.max(4, lm[10].y * h - faceWidthPx * 0.16) },
+        { x: lm[54].x * w - faceWidthPx * 0.08, y: Math.max(4, lm[54].y * h - faceWidthPx * 0.08) },
+        { x: lm[284].x * w + faceWidthPx * 0.08, y: Math.max(4, lm[284].y * h - faceWidthPx * 0.08) }
+      ];
+
+      const validHairPatches = [];
+      for (const pt of hairCandidates) {
+        if (pt.x >= 4 && pt.x < w - 4 && pt.y >= 4 && pt.y < h - 4) {
+          const patch = samplePatchLab(correctedImgData, pt.x, pt.y, Math.max(4, Math.round(patchRadius * 0.9)), 0.1);
+          if (patch) {
+            const distToSkin = Math.hypot(patch.L - L_skin, patch.a - a_skin, patch.b - b_skin);
+            const distToBg = bgSample
+              ? Math.hypot(patch.L - bgSample.L, patch.a - bgSample.a, patch.b - bgSample.b)
+              : 99;
+            if (distToSkin > 14 && distToBg > 12) {
+              validHairPatches.push(patch);
+            }
+          }
+        }
+      }
+
+      const hairDetected = validHairPatches.length > 0;
+      const L_hair = hairDetected ? median(validHairPatches.map((p) => p.L)) : 32;
+      const hairHex = hairDetected ? validHairPatches[0].hex : "#2A2421";
+
+      // Step 5: Metrics
+      const contrast = L_skin - Math.min(L_hair, L_iris);
+      const curvatureIndex = computeJawlineCurvature(lm, w, h);
+
+      // Step 6: Z-transforms via CALIBRATION
+      const zX = (h_skin - CALIBRATION.hSkinCenter) / CALIBRATION.hSkinScale;
+      const zV =
+        (0.6 * (L_skin - CALIBRATION.lSkinCenter)) / CALIBRATION.lSkinScale +
+        (0.4 * (L_hair - CALIBRATION.lHairCenter)) / CALIBRATION.lHairScale;
+      const zZ =
+        (0.6 * (contrast - CALIBRATION.contrastCenter)) / CALIBRATION.contrastScale +
+        (0.4 * (C_skin - CALIBRATION.cSkinCenter)) / CALIBRATION.cSkinScale;
+      const zY = (curvatureIndex - CALIBRATION.curvatureCenter) / CALIBRATION.curvatureScale;
+
+      // Step 7: Per-axis confidence (0..1)
+      const resFactor = clamp(faceWidthPx / 160, 0.35, 1.0);
+      const patchVar = Math.max(...skinPatches.map((p) => p.lSpread));
+      const varFactor = clamp(1 - patchVar / 35, 0.4, 1.0);
+      const biasPenalty = wbInfo.highBias ? 0.32 : clamp(wbInfo.castBias * 1.2, 0, 0.2);
+
+      const confX = clamp(0.88 * resFactor * varFactor - biasPenalty, 0.1, 0.98);
+      const confV = clamp(0.86 * resFactor * (hairDetected ? 1.0 : 0.48) - biasPenalty * 0.7, 0.1, 0.98);
+      const confZ = clamp(0.85 * resFactor * (hairDetected && irisDetected ? 1.0 : 0.52) - biasPenalty * 0.7, 0.1, 0.98);
+      const confY = clamp(0.90 * resFactor, 0.2, 0.98);
+
+      const confidences = { X: confX, V: confV, Z: confZ, Y: confY, W: 0 };
+
+      // Apply Section 1 mask rule for low confidence (< 0.5)
+      const rawPhotoZ = { X: zX, V: zV, Z: zZ, Y: zY, W: null };
+      const section1UObj = {
+        X: confX >= CALIBRATION.minConfidenceThreshold ? zX : null,
+        V: confV >= CALIBRATION.minConfidenceThreshold ? zV : null,
+        Z: confZ >= CALIBRATION.minConfidenceThreshold ? zZ : null,
+        Y: confY >= CALIBRATION.minConfidenceThreshold ? zY : null,
+        W: null
+      };
+
+      // Draw subtle landmark markers on preview canvas for visual confirmation
+      ctx.strokeStyle = "rgba(47, 82, 59, 0.65)";
+      ctx.lineWidth = 1.5;
+      for (const p of [lm[118], lm[347], lm[151]]) {
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, patchRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (state.wbPoint) {
+        ctx.strokeStyle = "#D9381E";
+        ctx.beginPath();
+        ctx.arc(state.wbPoint.x, state.wbPoint.y, 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Human-readable profile labels
+      const undertoneLabel = zX > 0.35 ? "웜 언더톤" : zX < -0.35 ? "쿨 언더톤" : "뉴트럴 언더톤";
+      const valueLabel = zV > 0.35 ? "라이트 명도" : zV < -0.35 ? "딥 명도" : "미디엄 명도";
+      const contrastLabel = zZ > 0.35 ? "선명한 대비·채도" : zZ < -0.35 ? "부드러운 대비·뮤트" : "중간 대비";
+      const lineLabel = zY > 0.35 ? "곡선형 얼굴선" : zY < -0.35 ? "직선형 얼굴선" : "조화형 얼굴선";
+
+      const warnings = [];
+      if (wbInfo.highBias) {
+        warnings.push("조명 색편향이 크게 감지되어 색온도·톤 신뢰도가 낮아졌습니다. 사진 속 흰 종이를 클릭해 보정해 보세요.");
+      }
+      if (!hairDetected) {
+        warnings.push("머리카락 영역이 충분히 분리되지 않아 명도·대비 신뢰도가 낮아졌습니다.");
+      }
+
+      state.photoAnalysis = {
+        rawPhotoZ,
+        section1UObj,
+        confidences,
+        wbInfo,
+        warnings,
+        swatches: { skinHex, hairHex, irisHex, hairDetected },
+        profileLabels: {
+          X: undertoneLabel,
+          V: valueLabel,
+          Z: contrastLabel,
+          Y: lineLabel
+        }
+      };
+
+      statusEl.textContent = `분석 완료 (${wbInfo.method})`;
+      statusEl.className = "notice-box info";
+
+      renderPhotoDiagnostics();
+      updateSupplementQuestionsForSection3();
+      if (state.activeTab === "photo") {
+        renderSection1Results();
+      } else if (state.activeTab === "both") {
+        // Refresh only if results are already on screen; never prompt about unanswered Part B here
+        const host3 = document.getElementById("result-section-3");
+        if (!host3.classList.contains("hidden")) renderSection3Results({ silent: true });
+      }
+    }
+
+    // Samples and warnings are refreshed after every analysis (initial upload and white-paper re-analysis)
+    function renderPhotoDiagnostics() {
+      if (!state.photoAnalysis) return;
+      const { swatches, warnings } = state.photoAnalysis;
+      document.getElementById("photo-swatches").innerHTML = `
+        <span class="mini-swatch"><span class="color-dot" style="background:${swatches.skinHex};"></span>피부 중앙값</span>
+        <span class="mini-swatch"><span class="color-dot" style="background:${swatches.hairHex};"></span>머리카락 ${swatches.hairDetected ? "" : "(미검출)"}</span>
+        <span class="mini-swatch"><span class="color-dot" style="background:${swatches.irisHex};"></span>홍채</span>
+      `;
+      document.getElementById("photo-warnings").innerHTML = warnings
+        .map((w) => `<div class="notice-box warn" style="margin:6px 0;">${w}</div>`)
+        .join("");
+    }
+
+    function getBlendedSection3UObj() {
+      if (!state.photoAnalysis) return null;
+      const { rawPhotoZ, confidences } = state.photoAnalysis;
+      const selfZ = standardizePartA(computeRawPartA(state.partAAnswers));
+
+      const blended = { X: null, V: null, Z: null, Y: null, W: null };
+      for (const ax of ["X", "V", "Z", "Y"]) {
+        const c = confidences[ax];
+        const pVal = rawPhotoZ[ax];
+        const sVal = selfZ[ax];
+
+        if (c >= CALIBRATION.minConfidenceThreshold) {
+          blended[ax] = pVal;
+        } else if (sVal !== null && sVal !== undefined) {
+          blended[ax] = c * pVal + (1 - c) * sVal;
+        } else {
+          blended[ax] = null; // low photo confidence and no supplement answer: leave this axis out
+        }
+      }
+      return blended;
+    }
+
+    /* =========================================================================
+       7. UI RENDERING (PHOTO MODULE, QUESTIONS, RESULTS, SVG DIVERGING BARS)
+       ========================================================================= */
+    function renderPhotoModuleHTML() {
+      return `
+        <div id="photo-module-card" class="panel">
+          <h2>사진 기반 외적 조화 분석</h2>
+          <p class="muted">정면 자연광 사진을 올리면 피부·머리카락·눈동자의 CIELAB 색채와 얼굴선 곡률을 브라우저 메모리 내에서 즉시 계산합니다.</p>
+
+          <div class="guide-grid" aria-label="촬영 가이드">
+            <div class="guide-item"><strong>1. 자연광 환경</strong>노란 실내등보다 창가 자연광이 정확합니다.</div>
+            <div class="guide-item"><strong>2. 정면 응시</strong>고개를 기울이지 않은 정면 구도를 권장합니다.</div>
+            <div class="guide-item"><strong>3. 보정·필터 끄기</strong>뷰티 필터나 색감 보정 앱 사용을 피해 주세요.</div>
+            <div class="guide-item"><strong>4. 메이크업 최소화</strong>본연의 피부·입술 톤이 보일수록 정밀합니다.</div>
+          </div>
+
+          <label class="consent-label">
+            <input type="checkbox" id="photo-consent-checkbox" ${state.consentChecked ? "checked" : ""} />
+            <span>본인 사진만 사용하며, 사진이 서버로 전송·저장되지 않고 브라우저 메모리에서 분석 후 즉시 폐기됨에 동의합니다. (필수)</span>
+          </label>
+
+          <div id="photo-upload-zone" class="upload-zone ${state.consentChecked ? "ready" : ""}">
+            <p style="margin:0 0 10px; font-weight:600;">정면 얼굴 사진 선택 (JPG, PNG, WebP)</p>
+            <input type="file" id="photo-file-input" accept="image/*" class="hidden" ${state.consentChecked ? "" : "disabled"} />
+            <button type="button" class="btn btn-primary" id="btn-trigger-upload" ${state.consentChecked ? "" : "disabled"}>
+              사진 불러오기
+            </button>
+          </div>
+
+          <div id="photo-status-msg" class="hidden" style="margin-top:12px;" aria-live="polite"></div>
+
+          <div id="photo-workspace" class="photo-workspace hidden">
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="photo-preview-canvas"></canvas>
+            </div>
+            <div>
+              <h3>추출된 색채 샘플 및 화이트밸런스 보정</h3>
+              <p class="muted" style="margin:0 0 8px;">
+                사진 속에 흰 종이(A4 용지 등)가 함께 찍혔다면 아래 버튼을 누른 뒤 사진 속 흰 종이 영역을 클릭해 조명 색편향을 보정할 수 있습니다.
+              </p>
+              <div id="photo-swatches" class="swatch-row"></div>
+              <div id="photo-warnings"></div>
+              <div class="action-row">
+                <button type="button" class="btn btn-sm" id="btn-toggle-wb">흰 종이 기준점 찍기</button>
+                <button type="button" class="btn btn-sm" id="btn-reset-wb">보정 초기화</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-delete-photo">사진 삭제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestionsHTML(containerId, questionList, answerStore, prefix) {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+
+      host.innerHTML = questionList
+        .map((q) => {
+          const axisBadges = q.axes.map((a) => `<span class="axis-pill">${SCORING.axisMeta[a].name}</span>`).join("");
+          const optsHtml = q.options
+            .map((opt, idx) => {
+              const selected = answerStore[q.id] === idx;
+              return `
+                <button type="button" class="opt-btn" role="radio" aria-checked="${selected}"
+                  data-q-group="${prefix}" data-q-id="${q.id}" data-opt-idx="${idx}">
+                  ${opt.label}
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="question-block" role="radiogroup" aria-label="${q.label}">
+              <div class="q-title"><span>${q.label}</span> ${axisBadges}</div>
+              <div class="options-grid ${q.options.length === 4 ? "two-col" : ""}">
+                ${optsHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderPartBPanelHTML(prefix) {
+      const tipiHtml = QUESTIONS.tipi
+        .map((item) => {
+          const curVal = state.partBAnswers[item.id];
+          const buttons = [1, 2, 3, 4, 5, 6, 7]
+            .map(
+              (num) => `
+              <button type="button" class="likert-btn" role="radio" aria-checked="${curVal === num}"
+                data-tipi-id="${item.id}" data-tipi-val="${num}">
+                ${num}
+              </button>
+            `
+            )
+            .join("");
+
+          return `
+            <div class="tipi-row" role="radiogroup" aria-label="${item.text}">
+              <div class="tipi-statement">${item.text}</div>
+              <div class="likert-scale">${buttons}</div>
+              <div class="likert-legend">
+                <span>1 전혀 그렇지 않다</span>
+                <span>4 보통이다</span>
+                <span>7 매우 그렇다</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const b7Html = QUESTIONS.b7Scent.options
+        .map(
+          (opt) => `
+          <button type="button" class="opt-btn" role="radio" aria-checked="${state.partBAnswers.B7 === opt.value}"
+            data-meta-id="B7" data-meta-val="${opt.value}">
+            ${opt.label}
+          </button>
+        `
+        )
+        .join("");
+
+      const b8Html = QUESTIONS.b8Keyword.options
+        .map(
+          (opt) => `
+          <button type="button" class="opt-btn" role="radio" aria-checked="${state.partBAnswers.B8 === opt.value}"
+            data-meta-id="B8" data-meta-val="${opt.value}">
+            ${opt.label}
+          </button>
+        `
+        )
+        .join("");
+
+      return `
+        <div class="panel">
+          <h2>Part B. 취향·성향 탐색 (필수)</h2>
+          <p class="muted">퍼스널 컬러와 무관하게 내가 본능적으로 끌리는 색·분위기·성향을 바탕으로 주관 벡터를 구성합니다.</p>
+          <div id="partb-core-${prefix}"></div>
+
+          <div class="question-block">
+            <div class="q-title">
+              <span>B6. 성격 단축 척도 (TIPI · Gosling et al., 2003)</span>
+              <span class="axis-pill">채도·에너지</span>
+              <span class="axis-pill">개성(개방성)</span>
+            </div>
+            ${tipiHtml}
+          </div>
+
+          <div class="question-block" role="radiogroup" aria-label="${QUESTIONS.b7Scent.label}">
+            <div class="q-title"><span>${QUESTIONS.b7Scent.label}</span></div>
+            <div class="options-grid two-col">${b7Html}</div>
+          </div>
+
+          <div class="question-block" role="radiogroup" aria-label="${QUESTIONS.b8Keyword.label}">
+            <div class="q-title"><span>${QUESTIONS.b8Keyword.label}</span></div>
+            <div class="options-grid two-col">${b8Html}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateSupplementQuestionsForSection3() {
+      const host = document.getElementById("supplement-parta-3");
+      if (!host) return;
+      if (!state.photoAnalysis) {
+        host.classList.add("hidden");
+        return;
+      }
+
+      const c = state.photoAnalysis.confidences;
+      const neededIds = new Set();
+      if (c.X < CALIBRATION.minConfidenceThreshold) ["A1", "A2", "A3"].forEach((id) => neededIds.add(id));
+      if (c.V < CALIBRATION.minConfidenceThreshold || c.Z < CALIBRATION.minConfidenceThreshold) {
+        ["A4", "A5"].forEach((id) => neededIds.add(id));
+      }
+      if (c.Y < CALIBRATION.minConfidenceThreshold) ["A6", "A7"].forEach((id) => neededIds.add(id));
+
+      if (neededIds.size === 0) {
+        host.classList.add("hidden");
+        return;
+      }
+
+      const filteredQuestions = QUESTIONS.partA.filter((q) => neededIds.has(q.id));
+      host.classList.remove("hidden");
+      host.innerHTML = `
+        <h3>보충 질문: 사진 신뢰도가 낮은 축만 간단히 확인합니다</h3>
+        <p class="muted">조명이나 헤어 영역 검출 한계로 신뢰도가 50% 미만인 축에 대해서만 외모 자기인식 문항을 반영해 정밀도를 보완합니다.</p>
+        <div id="supplement-parta-list"></div>
+      `;
+      renderQuestionsHTML("supplement-parta-list", filteredQuestions, state.partAAnswers, "partA");
+    }
+
+    function renderDivergingChartSVG(userVec, flowerZVec, titleLabel) {
+      const width = 460;
+      const rowH = 38;
+      const topPad = 24;
+      const height = topPad + SCORING.axes.length * rowH + 16;
+      const centerX = 245;
+      const halfSpan = 135; // maps -10..+10 to -135..+135 px
+
+      let rowsSvg = "";
+      SCORING.axes.forEach((ax, idx) => {
+        const y = topPad + idx * rowH;
+        const meta = SCORING.axisMeta[ax];
+        const fScaled = clamp(flowerZVec[ax] * 3, -10, 10);
+        const uRaw = userVec ? userVec[ax] : null;
+        const hasU = uRaw !== null && uRaw !== undefined;
+        const uScaled = hasU ? clamp(uRaw * 3, -10, 10) : 0;
+
+        const fPx = (Math.abs(fScaled) / 10) * halfSpan;
+        const fX = fScaled >= 0 ? centerX : centerX - fPx;
+
+        const uPx = (Math.abs(uScaled) / 10) * halfSpan;
+        const uX = uScaled >= 0 ? centerX : centerX - uPx;
+
+        rowsSvg += `
+          <g transform="translate(0, ${y})">
+            <text x="4" y="13" font-size="11.5" font-weight="700" fill="#1C211E">${meta.name}</text>
+            <text x="104" y="13" font-size="10" text-anchor="end" fill="#525B56">${meta.neg}</text>
+            <line x1="${centerX - halfSpan}" y1="9" x2="${centerX + halfSpan}" y2="9" stroke="#E5DFD6" stroke-width="10" stroke-linecap="round" />
+            ${
+              hasU
+                ? `<rect x="${uX}" y="2" width="${Math.max(2, uPx)}" height="6" rx="3" fill="#2F523B" />`
+                : `<text x="${centerX}" y="6" font-size="9" text-anchor="middle" fill="#7A4F01">보류/미측정</text>`
+            }
+            <rect x="${fX}" y="10" width="${Math.max(2, fPx)}" height="6" rx="3" fill="#D97B43" />
+            <text x="${centerX + halfSpan + 6}" y="13" font-size="10" text-anchor="start" fill="#525B56">${meta.pos}</text>
+          </g>
+        `;
+      });
+
+      return `
+        <div style="margin:14px 0 8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:#525B56; margin-bottom:4px;">
+            <span>5축 비교 차트 (${titleLabel})</span>
+            <span>
+              <strong style="color:#2F523B;">■ 나</strong> &nbsp;
+              <strong style="color:#D97B43;">■ 꽃</strong>
+            </span>
+          </div>
+          <svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="5축 나-꽃 비교 막대 차트" style="background:#FAF8F5; border:1px solid #E5DFD6; border-radius:10px;">
+            <line x1="${centerX}" y1="14" x2="${centerX}" y2="${height - 10}" stroke="#9BA39E" stroke-dasharray="3,3" stroke-width="1" />
+            <text x="${centerX}" y="11" font-size="9.5" text-anchor="middle" fill="#525B56">0 (중립)</text>
+            ${rowsSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderSingleFlowerCard({
+      cardKey,
+      roleTitle,
+      entry,
+      scoreType, // "obj" | "subj" | "combined"
+      userVecForChart,
+      isDuplicateAcrossCards,
+      uObj,
+      uSubj,
+      alpha,
+      b7Scent,
+      b8Keyword,
+      isPrimary = false
+    }) {
+      // Allow switching variant within the same species
+      const overrideId = state.cardVariantOverrides[cardKey];
+      const activeFlower =
+        (overrideId && CATALOG.items.find((f) => f.id === overrideId)) || entry.flower;
+
+      // Recompute score if user switched color variant tab on this card
+      const { simObj, simSubj, sCombined } = scoreFlower(activeFlower, {
+        uObj,
+        uSubj,
+        alpha,
+        mode: "both",
+        b7Scent,
+        b8Keyword
+      });
+
+      const activeScore =
+        scoreType === "obj" ? simObj : scoreType === "subj" ? simSubj : sCombined;
+      const matchPct = toMatchPercent(activeScore);
+
+      // Species color switcher tabs
+      const speciesVariants = CATALOG.items.filter((f) => f.speciesId === activeFlower.speciesId);
+      const variantSwitcherHtml =
+        speciesVariants.length > 1
+          ? `
+          <div class="variant-tabs" role="tablist" aria-label="${activeFlower.speciesName} 다른 색상 보기">
+            ${speciesVariants
+              .map(
+                (v) => `
+              <button type="button" class="variant-tab" role="tab" aria-selected="${v.id === activeFlower.id}"
+                data-card-key="${cardKey}" data-variant-id="${v.id}">
+                <span class="color-dot" style="background:${v.hex};"></span>
+                ${v.colorName}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        `
+          : "";
+
+      const story = getStoryText(activeFlower);
+      const explanationHtml = generateComparisonText(userVecForChart, activeFlower.zVector);
+      const substitutes = getSubstituteFlowers(activeFlower, 2);
+      const rarityText = SCORING.rarityLabels[activeFlower.rarity] || "보통";
+
+      return `
+        <article class="flower-card" ${isPrimary ? 'data-primary="true"' : ""}>
+          <div class="flower-card-top">
+            <div>
+              <span class="role-badge">${roleTitle}</span>
+              ${isDuplicateAcrossCards ? `<span class="dup-badge">외모와 취향이 같은 꽃을 가리켜요</span>` : ""}
+              <div class="flower-title-row">
+                <span class="flower-swatch-lg" style="background:${activeFlower.hex};" title="${activeFlower.hex}"></span>
+                <div>
+                  <h3 class="flower-name serif">${activeFlower.speciesName} <span style="font-size:0.95rem; font-weight:500; color:#525B56;">(${activeFlower.colorName})</span></h3>
+                  <div class="muted" style="font-size:0.82rem;">${activeFlower.baseForm}</div>
+                </div>
+              </div>
+            </div>
+            <div class="match-score-box">
+              <div class="pct">${matchPct}%</div>
+              <div class="cap">매칭률</div>
+            </div>
+          </div>
+
+          ${variantSwitcherHtml}
+
+          <p style="margin:8px 0; font-size:0.93rem;">${explanationHtml}</p>
+
+          <div class="floriography-box">
+            <p class="floriography-main serif">${story.title}</p>
+            <p style="margin:0 0 4px; font-size:0.89rem;">${story.body}</p>
+            <div class="muted" style="font-size:0.76rem;">출처: ${story.source}</div>
+          </div>
+
+          ${renderDivergingChartSVG(userVecForChart, activeFlower.zVector, `${activeFlower.speciesName} · ${activeFlower.colorName}`)}
+
+          <div class="meta-tags">
+            ${activeFlower.season ? `<span class="meta-chip">제철: ${activeFlower.season}</span>` : ""}
+            <span class="meta-chip">향: ${activeFlower.scentDetail}</span>
+            <span class="meta-chip">유통: ${rarityText}</span>
+            ${activeFlower.availability === "dyed" ? `<span class="meta-chip dyed">염색 상품 (dyed)</span>` : ""}
+            ${renderPetChip(activeFlower)}
+            ${activeFlower.handling ? `<span class="meta-chip">${activeFlower.handling}</span>` : ""}
+            <span class="meta-chip">비슷한 분위기의 대체 꽃: ${substitutes.join(", ")}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderColorProfileHTML(photoAnalysis) {
+      const { profileLabels, confidences } = photoAnalysis;
+      const items = [
+        { ax: "X", title: "언더톤 (색온도)", val: profileLabels.X },
+        { ax: "V", title: "명도 (밝기)", val: profileLabels.V },
+        { ax: "Z", title: "대비·채도", val: profileLabels.Z },
+        { ax: "Y", title: "얼굴선 유형", val: profileLabels.Y }
+      ];
+
+      return `
+        <div class="panel">
+          <h2>사진 속 나의 컬러 프로필</h2>
+          <p class="muted">신뢰도가 50% 미만인 축은 조명·배경 변수로 인해 '판단 보류'로 표시되며 매칭 계산에서 제외됩니다.</p>
+          <div class="profile-grid">
+            ${items
+              .map((it) => {
+                const c = confidences[it.ax];
+                const pct = Math.round(c * 100);
+                const low = c < CALIBRATION.minConfidenceThreshold;
+                return `
+                  <div class="profile-item">
+                    <div class="label">${it.title}</div>
+                    <div class="val">${low ? "판단 보류" : it.val}</div>
+                    <span class="conf-chip ${low ? "conf-low" : "conf-high"}">
+                      ${low ? `신뢰도 ${pct}% · 판단 보류` : `신뢰도 ${pct}%`}
+                    </span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSection1Results() {
+      const host = document.getElementById("result-section-1");
+      if (!state.photoAnalysis) {
+        host.classList.add("hidden");
+        return;
+      }
+
+      const uObj = state.photoAnalysis.section1UObj;
+      const activeAxes = countActiveAxes(uObj);
+      host.classList.remove("hidden");
+
+      if (activeAxes < SCORING.minActiveAxes) {
+        delete resultRenderers["result-section-1"];
+        host.innerHTML = `
+          ${renderColorProfileHTML(state.photoAnalysis)}
+          <div class="notice-box warn">
+            사진에서 믿을 만한 축이 ${activeAxes}개뿐이라 꽃을 추천하지 않았어요.
+            자연광 정면 사진으로 다시 올리거나, 사진 속 흰 종이로 조명을 보정하거나, ‘③ 사진 + 질문’에서 보충 질문에 답해 주세요.
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="btn-s1-to-s3">취향 질문에 답하고 정밀 결과 보기</button>
+          </div>
+        `;
+        return;
+      }
+
+      host.innerHTML = `
+        ${renderColorProfileHTML(state.photoAnalysis)}
+        <h2 style="margin:18px 0 10px;">외적 조화 분석 결과 · 어울리는 꽃 Top 3</h2>
+        <div class="results-grid" id="result-section-1-cards"></div>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-s1-to-s3">
+            취향 질문에 답하고 정밀 결과 보기
+          </button>
+          <button type="button" class="btn" id="btn-export-png-1">
+            결과 공유 카드 이미지(PNG) 저장
+          </button>
+        </div>
+      `;
+
+      const renderCards = () => {
+        const { byObj } = rankFlowers({ uObj, mode: "photo_only" });
+        document.getElementById("result-section-1-cards").innerHTML = byObj
+          .slice(0, 3)
+          .map((entry, idx) =>
+            renderSingleFlowerCard({
+              cardKey: `s1_top_${idx}`,
+              roleTitle: `어울리는 꽃 ${idx + 1}위`,
+              entry,
+              scoreType: "obj",
+              userVecForChart: uObj,
+              isDuplicateAcrossCards: false,
+              uObj,
+              uSubj: null,
+              alpha: 0,
+              isPrimary: idx === 0
+            })
+          )
+          .join("");
+      };
+      resultRenderers["result-section-1"] = renderCards;
+      renderCards();
+    }
+
+    // Taste-only Top 3 (Section 2 without enough Part A, or Section 3 when photo axes are insufficient)
+    function renderSubjOnlyTop3({ hostId, uSubj, title, noticeHtml = "", actionsHtml = "", exportBtnId }) {
+      const host = document.getElementById(hostId);
+      host.classList.remove("hidden");
+      host.innerHTML = `
+        <h2 style="margin:10px 0;">${title}</h2>
+        ${noticeHtml}
+        <div class="results-grid" id="${hostId}-cards"></div>
+        <div class="action-row">
+          ${actionsHtml}
+          <button type="button" class="btn" id="${exportBtnId}">결과 공유 카드 이미지(PNG) 저장</button>
+        </div>
+      `;
+
+      const renderCards = () => {
+        const b7 = state.partBAnswers.B7;
+        const b8 = state.partBAnswers.B8;
+        const { bySubj } = rankFlowers({ uSubj, mode: "subj_only", b7Scent: b7, b8Keyword: b8 });
+        document.getElementById(`${hostId}-cards`).innerHTML = bySubj
+          .slice(0, 3)
+          .map((entry, idx) =>
+            renderSingleFlowerCard({
+              cardKey: `${hostId}_subj_${idx}`,
+              roleTitle: `끌리는 꽃 ${idx + 1}위`,
+              entry,
+              scoreType: "subj",
+              userVecForChart: uSubj,
+              isDuplicateAcrossCards: false,
+              uObj: null,
+              uSubj,
+              alpha: 1,
+              b7Scent: b7,
+              b8Keyword: b8,
+              isPrimary: idx === 0
+            })
+          )
+          .join("");
+      };
+      resultRenderers[hostId] = renderCards;
+      renderCards();
+    }
+
+    function validatePartBComplete() {
+      for (const q of QUESTIONS.partB) {
+        if (state.partBAnswers[q.id] === undefined || state.partBAnswers[q.id] === null) {
+          return `${q.label} 문항을 선택해 주세요.`;
+        }
+      }
+      for (const t of QUESTIONS.tipi) {
+        if (!state.partBAnswers[t.id]) {
+          return "B6 성격 단축 척도 4개 문항을 모두 선택해 주세요.";
+        }
+      }
+      return null;
+    }
+
+    function renderThreeCardsResult({ hostId, uObj, uSubj, objLabel, exportBtnId, extraActionHtml = "" }) {
+      const host = document.getElementById(hostId);
+      const initialSubjPct = Math.round(state.alpha * 100);
+
+      // The slider is rendered once; moving it re-renders only the cards (keeps drag and keyboard focus)
+      host.classList.remove("hidden");
+      host.innerHTML = `
+        <div class="slider-card">
+          <div class="slider-header">
+            <span>외적 조화(${objLabel}) vs 취향 반영 비율 조절</span>
+            <span id="${hostId}-ratio-label" aria-live="polite"></span>
+          </div>
+          <input type="range" class="weight-slider" id="${hostId}-alpha-slider"
+            min="0" max="100" step="5" value="${initialSubjPct}" aria-label="취향 반영 비율 슬라이더" />
+          <div class="muted" style="font-size:0.82rem; display:flex; justify-content:space-between;">
+            <span>← 외적 조화 100%</span>
+            <span>균형 (50 : 50)</span>
+            <span>내 취향 100% →</span>
+          </div>
+        </div>
+
+        <div class="results-grid" id="${hostId}-cards"></div>
+
+        <div class="action-row">
+          ${extraActionHtml}
+          <button type="button" class="btn" id="${exportBtnId}">
+            결과 공유 카드 이미지(PNG) 저장
+          </button>
+        </div>
+      `;
+
+      const renderCards = () => {
+        const b7 = state.partBAnswers.B7;
+        const b8 = state.partBAnswers.B8;
+        const { byObj, bySubj, byCombined } = rankFlowers({
+          uObj,
+          uSubj,
+          alpha: state.alpha,
+          mode: "both",
+          b7Scent: b7,
+          b8Keyword: b8
+        });
+
+        const pickObj = byObj[0];
+        const pickSubj = bySubj[0];
+        const pickComb = byCombined[0];
+
+        const idCounts = {};
+        [pickObj, pickSubj, pickComb].forEach((p) => {
+          idCounts[p.flower.id] = (idCounts[p.flower.id] || 0) + 1;
+        });
+
+        // Combined user vector only for chart visualization
+        const visualCombinedUser = {};
+        for (const ax of SCORING.axes) {
+          const o = uObj ? uObj[ax] : null;
+          const s = uSubj ? uSubj[ax] : null;
+          if (Number.isFinite(o) && Number.isFinite(s)) {
+            visualCombinedUser[ax] = (1 - state.alpha) * o + state.alpha * s;
+          } else if (Number.isFinite(s)) {
+            visualCombinedUser[ax] = s;
+          } else {
+            visualCombinedUser[ax] = Number.isFinite(o) ? o : null;
+          }
+        }
+
+        const subjPct = Math.round(state.alpha * 100);
+        const objPct = 100 - subjPct;
+        document.getElementById(`${hostId}-ratio-label`).textContent = `외적 조화 ${objPct}% : 취향 ${subjPct}%`;
+        document
+          .getElementById(`${hostId}-alpha-slider`)
+          .setAttribute("aria-valuetext", `외적 조화 ${objPct}%, 취향 ${subjPct}%`);
+
+        const common = { uObj, uSubj, alpha: state.alpha, b7Scent: b7, b8Keyword: b8 };
+        document.getElementById(`${hostId}-cards`).innerHTML = [
+          renderSingleFlowerCard({
+            ...common,
+            cardKey: `${hostId}_obj`,
+            roleTitle: `어울리는 꽃 (${objLabel})`,
+            entry: pickObj,
+            scoreType: "obj",
+            userVecForChart: uObj,
+            isDuplicateAcrossCards: idCounts[pickObj.flower.id] > 1
+          }),
+          renderSingleFlowerCard({
+            ...common,
+            cardKey: `${hostId}_subj`,
+            roleTitle: "끌리는 꽃 (취향 분석)",
+            entry: pickSubj,
+            scoreType: "subj",
+            userVecForChart: uSubj,
+            isDuplicateAcrossCards: idCounts[pickSubj.flower.id] > 1
+          }),
+          renderSingleFlowerCard({
+            ...common,
+            cardKey: `${hostId}_comb`,
+            roleTitle: "둘의 교집합 (종합 추천)",
+            entry: pickComb,
+            scoreType: "combined",
+            userVecForChart: visualCombinedUser,
+            isDuplicateAcrossCards: idCounts[pickComb.flower.id] > 1,
+            isPrimary: true
+          })
+        ].join("");
+      };
+
+      resultRenderers[hostId] = renderCards;
+      renderCards();
+
+      document.getElementById(`${hostId}-alpha-slider`).addEventListener("input", (e) => {
+        state.alpha = Number(e.target.value) / 100;
+        renderCards();
+      });
+    }
+
+    function renderSection2Results() {
+      const missingMsg = validatePartBComplete();
+      if (missingMsg) {
+        alert(missingMsg);
+        return;
+      }
+
+      const uSubj = standardizePartB(computeRawPartB(state.partBAnswers));
+      const rawA = computeRawPartA(state.partAAnswers);
+      const activeA = countActiveAxes(rawA);
+      const addPhotoBtn = `<button type="button" class="btn btn-primary" id="btn-s2-add-photo">사진 추가하기</button>`;
+
+      if (activeA < SCORING.minActiveAxes) {
+        const notice =
+          activeA === 0
+            ? `<p class="muted">상단의 ‘외모 자기인식 문항 열기’에 답하거나 사진을 추가하면 어울리는 꽃과 교집합 카드까지 함께 확인할 수 있어요.</p>`
+            : `<div class="notice-box warn">외모 자기인식 답변으로 판단할 수 있는 축이 ${activeA}개뿐이라 ‘어울리는 꽃’은 계산하지 않았어요. 색온도·명도·채도·형태 중 3개 이상이 채워지도록 A1~A7에 조금 더 답해 주세요.</div>`;
+        renderSubjOnlyTop3({
+          hostId: "result-section-2",
+          uSubj,
+          title: "취향 분석 결과 · 끌리는 꽃 Top 3",
+          noticeHtml: notice,
+          actionsHtml: addPhotoBtn,
+          exportBtnId: "btn-export-png-2"
+        });
+        return;
+      }
+
+      renderThreeCardsResult({
+        hostId: "result-section-2",
+        uObj: standardizePartA(rawA),
+        uSubj,
+        objLabel: "외모 자기인식",
+        exportBtnId: "btn-export-png-2",
+        extraActionHtml: addPhotoBtn
+      });
+    }
+
+    function renderSection3Results({ silent = false } = {}) {
+      const host = document.getElementById("result-section-3");
+      if (!state.photoAnalysis) {
+        if (silent) host.classList.add("hidden");
+        else alert("먼저 정면 얼굴 사진을 업로드해 주세요.");
+        return;
+      }
+      const missingMsg = validatePartBComplete();
+      if (missingMsg) {
+        if (silent) host.classList.add("hidden");
+        else alert(missingMsg);
+        return;
+      }
+
+      const uObj = getBlendedSection3UObj();
+      const uSubj = standardizePartB(computeRawPartB(state.partBAnswers));
+      const activeObj = countActiveAxes(uObj);
+
+      if (activeObj < SCORING.minActiveAxes) {
+        renderSubjOnlyTop3({
+          hostId: "result-section-3",
+          uSubj,
+          title: "취향 분석 결과 · 끌리는 꽃 Top 3",
+          noticeHtml: `<div class="notice-box warn">사진에서 믿을 만한 축이 ${activeObj}개뿐이라 ‘어울리는 꽃’은 계산하지 않았어요. 위의 보충 질문에 답하거나 자연광 정면 사진으로 다시 올려 주세요.</div>`,
+          exportBtnId: "btn-export-png-3"
+        });
+        return;
+      }
+
+      renderThreeCardsResult({
+        hostId: "result-section-3",
+        uObj,
+        uSubj,
+        objLabel: "외적 조화 분석(사진)",
+        exportBtnId: "btn-export-png-3"
+      });
+    }
+
+    /* =========================================================================
+       8. SHARE CARD PNG GENERATOR (NO USER PHOTO INCLUDED)
+       ========================================================================= */
+    // Word-wrapped, centered text for the share card (long messages no longer run off the box)
+    function drawWrappedCentered(ctx, text, cx, y, maxWidth, lineHeight, maxLines) {
+      const tokens = String(text).split(/(\s+)/);
+      const lines = [];
+      let line = "";
+      for (const tok of tokens) {
+        const test = line + tok;
+        if (ctx.measureText(test).width > maxWidth && line.trim()) {
+          lines.push(line.trim());
+          line = tok.trimStart();
+        } else {
+          line = test;
+        }
+      }
+      if (line.trim()) lines.push(line.trim());
+      const shown = lines.slice(0, maxLines);
+      if (lines.length > maxLines) shown[maxLines - 1] = shown[maxLines - 1].replace(/.$/, "…");
+      shown.forEach((l, i) => ctx.fillText(l, cx, y + i * lineHeight, maxWidth));
+      return shown.length;
+    }
+
+    function exportShareCardPNG(sectionNum) {
+      const hostSel = `#result-section-${sectionNum}`;
+      const targetCardEl =
+        document.querySelector(`${hostSel} .flower-card[data-primary="true"]`) ||
+        document.querySelector(`${hostSel} .flower-card`);
+
+      if (!targetCardEl) return;
+
+      const roleText = targetCardEl.querySelector(".role-badge")?.textContent || "Personal Flower";
+      const flowerTitle = targetCardEl.querySelector(".flower-name")?.textContent || "";
+      const pctText = targetCardEl.querySelector(".pct")?.textContent || "";
+      const floriographyTitle = targetCardEl.querySelector(".floriography-main")?.textContent || "";
+      const swatchBg = targetCardEl.querySelector(".flower-swatch-lg")?.style.background || "#2F523B";
+
+      const canvas = document.getElementById("share-export-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Background
+      ctx.fillStyle = "#FAF8F5";
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer Frame
+      ctx.strokeStyle = "#DDD6CC";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+
+      // Header
+      ctx.fillStyle = "#2F523B";
+      ctx.font = "700 22px Pretendard, sans-serif";
+      ctx.fillText("PERSONAL FLOWER SIMULATOR v2.2", 80, 108);
+
+      ctx.fillStyle = "#525B56";
+      ctx.font = "500 20px Pretendard, sans-serif";
+      ctx.fillText(roleText, 80, 152);
+
+      // Flower Color Circle (No user photo is ever drawn)
+      ctx.beginPath();
+      ctx.arc(W / 2, 340, 120, 0, Math.PI * 2);
+      ctx.fillStyle = swatchBg;
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+
+      // Flower Name & Match %
+      ctx.fillStyle = "#1C211E";
+      ctx.textAlign = "center";
+      ctx.font = "700 48px 'Noto Serif KR', serif";
+      ctx.fillText(flowerTitle, W / 2, 540, W - 200);
+
+      ctx.fillStyle = "#2F523B";
+      ctx.font = "800 40px Pretendard, sans-serif";
+      ctx.fillText(`매칭률 ${pctText}`, W / 2, 605);
+
+      // Floriography Box
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(80, 660, W - 160, 210);
+      ctx.strokeStyle = "#DDD6CC";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(80, 660, W - 160, 210);
+
+      ctx.fillStyle = "#1C211E";
+      ctx.font = "700 26px 'Noto Serif KR', serif";
+      const titleLines = drawWrappedCentered(ctx, floriographyTitle, W / 2, 722, W - 220, 38, 2);
+
+      ctx.fillStyle = "#525B56";
+      ctx.font = "400 20px Pretendard, sans-serif";
+      ctx.fillText("색채학(CIELAB) 및 5축 성향 벡터 기반 참고용 매칭 카드", W / 2, 722 + titleLines * 38 + 30, W - 220);
+
+      // Footer
+      ctx.fillStyle = "#7D8580";
+      ctx.font = "400 18px Pretendard, sans-serif";
+      ctx.fillText("개인정보 보호를 위해 사용자 얼굴 사진은 카드에 포함되지 않습니다.", W / 2, H - 75);
+      ctx.textAlign = "left";
+
+      const link = document.createElement("a");
+      link.download = `personal-flower-result.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    /* =========================================================================
+       9. TAB SWITCHING & EVENT DELEGATION
+       ========================================================================= */
+    function switchTab(targetTab) {
+      const prevTab = state.activeTab;
+      state.activeTab = targetTab;
+
+      // Privacy rule: automatically discard photo when leaving photo-capable sections (entering section 2)
+      if (targetTab === "quiz" && (prevTab === "photo" || prevTab === "both")) {
+        wipePhotoData("다른 섹션으로 이동하여 업로드된 사진 데이터가 메모리에서 즉시 폐기되었습니다.");
+      }
+
+      const tabs = [
+        { id: "tab-photo", key: "photo", sec: "section-photo" },
+        { id: "tab-quiz", key: "quiz", sec: "section-quiz" },
+        { id: "tab-both", key: "both", sec: "section-both" }
+      ];
+
+      for (const t of tabs) {
+        const btn = document.getElementById(t.id);
+        const sec = document.getElementById(t.sec);
+        const active = t.key === targetTab;
+        btn.setAttribute("aria-selected", String(active));
+        sec.classList.toggle("hidden", !active);
+      }
+
+      // Mount shared photo module into active photo tab
+      const photoModule = document.getElementById("photo-module-card");
+      if (targetTab === "photo" && photoModule) {
+        document.getElementById("photo-slot-1").appendChild(photoModule);
+        if (state.photoAnalysis) renderSection1Results();
+      } else if (targetTab === "both" && photoModule) {
+        document.getElementById("photo-slot-3").appendChild(photoModule);
+        updateSupplementQuestionsForSection3();
+      }
+    }
+
+    function bindPhotoModuleEvents() {
+      const consentCb = document.getElementById("photo-consent-checkbox");
+      const fileInput = document.getElementById("photo-file-input");
+      const triggerBtn = document.getElementById("btn-trigger-upload");
+      const uploadZone = document.getElementById("photo-upload-zone");
+      const canvas = document.getElementById("photo-preview-canvas");
+      const canvasWrap = document.getElementById("canvas-wrap");
+      const wbBtn = document.getElementById("btn-toggle-wb");
+      const wbResetBtn = document.getElementById("btn-reset-wb");
+      const delBtn = document.getElementById("btn-delete-photo");
+
+      consentCb.addEventListener("change", (e) => {
+        state.consentChecked = e.target.checked;
+        fileInput.disabled = !state.consentChecked;
+        triggerBtn.disabled = !state.consentChecked;
+        uploadZone.classList.toggle("ready", state.consentChecked);
+      });
+
+      triggerBtn.addEventListener("click", () => {
+        if (!state.consentChecked) return;
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.photoImage = img;
+            state.wbPoint = null;
+            state.wbPickingMode = false;
+            document.getElementById("photo-workspace").classList.remove("hidden");
+            analyzeUploadedPhoto();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      wbBtn.addEventListener("click", () => {
+        state.wbPickingMode = !state.wbPickingMode;
+        canvasWrap.classList.toggle("wb-picking", state.wbPickingMode);
+        wbBtn.textContent = state.wbPickingMode ? "사진 속 흰 종이를 클릭하세요..." : "흰 종이 기준점 찍기";
+      });
+
+      canvas.addEventListener("click", (e) => {
+        if (!state.wbPickingMode || !state.photoImage) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        state.wbPoint = {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+        state.wbPickingMode = false;
+        canvasWrap.classList.remove("wb-picking");
+        wbBtn.textContent = "흰 종이 기준점 찍기";
+        analyzeUploadedPhoto();
+      });
+
+      wbResetBtn.addEventListener("click", () => {
+        if (!state.photoImage) return;
+        state.wbPoint = null;
+        analyzeUploadedPhoto();
+      });
+
+      delBtn.addEventListener("click", () => {
+        wipePhotoData("사진이 브라우저 메모리에서 안전하게 삭제되었습니다.");
+      });
+    }
+
+    // Update aria-checked on already-rendered buttons without rebuilding them (keeps keyboard focus)
+    function refreshSelections() {
+      document.querySelectorAll("[data-q-group]").forEach((btn) => {
+        const store = btn.getAttribute("data-q-group") === "partA" ? state.partAAnswers : state.partBAnswers;
+        const qId = btn.getAttribute("data-q-id");
+        const idx = Number(btn.getAttribute("data-opt-idx"));
+        btn.setAttribute("aria-checked", String(store[qId] === idx));
+      });
+      document.querySelectorAll("[data-tipi-id]").forEach((btn) => {
+        const id = btn.getAttribute("data-tipi-id");
+        const val = Number(btn.getAttribute("data-tipi-val"));
+        btn.setAttribute("aria-checked", String(state.partBAnswers[id] === val));
+      });
+      document.querySelectorAll("[data-meta-id]").forEach((btn) => {
+        const id = btn.getAttribute("data-meta-id");
+        const val = btn.getAttribute("data-meta-val");
+        btn.setAttribute("aria-checked", String(state.partBAnswers[id] === val));
+      });
+    }
+
+    function syncAllQuestionUIs() {
+      renderQuestionsHTML("partb-core-s2", QUESTIONS.partB, state.partBAnswers, "partB");
+      renderQuestionsHTML("partb-core-s3", QUESTIONS.partB, state.partBAnswers, "partB");
+      renderQuestionsHTML("quiz-slot-parta-2", QUESTIONS.partA, state.partAAnswers, "partA");
+      updateSupplementQuestionsForSection3();
+
+      // Sync TIPI & B7/B8 buttons across Section 2 and Section 3
+      document.querySelectorAll("[data-tipi-id]").forEach((btn) => {
+        const id = btn.getAttribute("data-tipi-id");
+        const val = Number(btn.getAttribute("data-tipi-val"));
+        btn.setAttribute("aria-checked", String(state.partBAnswers[id] === val));
+      });
+      document.querySelectorAll("[data-meta-id]").forEach((btn) => {
+        const id = btn.getAttribute("data-meta-id");
+        const val = btn.getAttribute("data-meta-val");
+        btn.setAttribute("aria-checked", String(state.partBAnswers[id] === val));
+      });
+    }
+
+    /* =========================================================================
+       10. MONTE CARLO DISTRIBUTION DEBUG PANEL (?debug=1)
+       ========================================================================= */
+    function initDebugPanelIfEnabled() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("debug") !== "1") return;
+
+      const panel = document.getElementById("debug-container");
+      panel.classList.remove("hidden");
+
+      document.getElementById("btn-run-debug").addEventListener("click", () => {
+        const statusEl = document.getElementById("debug-status");
+        statusEl.textContent = "20,000명 × 5개 시나리오 시뮬레이션 계산 중...";
+
+        setTimeout(() => {
+          const N = SCORING.monteCarloSamples;
+          const rng = mulberry32(990123);
+
+          // Standard normal Box-Muller
+          const randn = () => {
+            let u = 0;
+            let v = 0;
+            while (u === 0) u = rng();
+            while (v === 0) v = rng();
+            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+          };
+
+          const scenarios = [
+            { key: "s1_photo", label: "① 사진만 (z~N(0,1), W 마스크)" },
+            { key: "s2_b", label: "② 질문만 (Part B만)" },
+            { key: "s2_ab", label: "② 질문만 (Part A+B, α=0.5)" },
+            { key: "s3_pb", label: "③ 사진+Part B (α=0.5)" },
+            { key: "s3_sup", label: "③ 사진(일부 저신뢰)+Part A보충+B (α=0.5)" }
+          ];
+
+          const counts = {};
+          const gaps = {};
+          for (const sc of scenarios) {
+            counts[sc.key] = {};
+            gaps[sc.key] = [];
+            for (const f of CATALOG.items) counts[sc.key][f.id] = 0;
+          }
+
+          const b7Opts = QUESTIONS.b7Scent.options.map((o) => o.value);
+          const b8Opts = QUESTIONS.b8Keyword.options.map((o) => o.value);
+
+          for (let i = 0; i < N; i++) {
+            // Photo z ~ N(0,1), W masked
+            const photoZ = { X: randn(), V: randn(), Z: randn(), Y: randn(), W: null };
+
+            // Random Part A
+            const ansA = {};
+            for (const q of QUESTIONS.partA) {
+              ansA[q.id] = Math.floor(rng() * (q.options.length - 1));
+            }
+            const partAZ = standardizePartA(computeRawPartA(ansA));
+
+            // Random Part B
+            const ansB = {};
+            for (const q of QUESTIONS.partB) {
+              ansB[q.id] = Math.floor(rng() * q.options.length);
+            }
+            ansB.TIPI1 = Math.floor(rng() * 7) + 1;
+            ansB.TIPI2 = Math.floor(rng() * 7) + 1;
+            ansB.TIPI3 = Math.floor(rng() * 7) + 1;
+            ansB.TIPI4 = Math.floor(rng() * 7) + 1;
+            const partBZ = standardizePartB(computeRawPartB(ansB));
+            const b7 = b7Opts[Math.floor(rng() * b7Opts.length)];
+            const b8 = b8Opts[Math.floor(rng() * b8Opts.length)];
+
+            // Case 1: Section 1 Photo only
+            const r1 = rankFlowers({ uObj: photoZ, mode: "photo_only" }).byObj;
+            counts.s1_photo[r1[0].flower.id]++;
+            gaps.s1_photo.push(r1[0].simObj - r1[1].simObj);
+
+            // Case 2: Section 2 Part B only
+            const r2b = rankFlowers({ uSubj: partBZ, mode: "subj_only", b7Scent: b7, b8Keyword: b8 }).bySubj;
+            counts.s2_b[r2b[0].flower.id]++;
+            gaps.s2_b.push(r2b[0].simSubj - r2b[1].simSubj);
+
+            // Case 3: Section 2 Part A + B (alpha = 0.5)
+            const r2ab = rankFlowers({ uObj: partAZ, uSubj: partBZ, alpha: 0.5, mode: "both", b7Scent: b7, b8Keyword: b8 }).byCombined;
+            counts.s2_ab[r2ab[0].flower.id]++;
+            gaps.s2_ab.push(r2ab[0].sCombined - r2ab[1].sCombined);
+
+            // Case 4: Section 3 Photo + Part B (alpha = 0.5)
+            const r3pb = rankFlowers({ uObj: photoZ, uSubj: partBZ, alpha: 0.5, mode: "both", b7Scent: b7, b8Keyword: b8 }).byCombined;
+            counts.s3_pb[r3pb[0].flower.id]++;
+            gaps.s3_pb.push(r3pb[0].sCombined - r3pb[1].sCombined);
+
+            // Case 5: Section 3 with 25% low-confidence axis supplementation (c=0.35)
+            const supObj = { ...photoZ };
+            for (const ax of ["X", "V", "Z", "Y"]) {
+              if (rng() < 0.25) {
+                const c = 0.35;
+                supObj[ax] = c * photoZ[ax] + (1 - c) * partAZ[ax];
+              }
+            }
+            const r3sup = rankFlowers({ uObj: supObj, uSubj: partBZ, alpha: 0.5, mode: "both", b7Scent: b7, b8Keyword: b8 }).byCombined;
+            counts.s3_sup[r3sup[0].flower.id]++;
+            gaps.s3_sup.push(r3sup[0].sCombined - r3sup[1].sCombined);
+          }
+
+          const medianGaps = scenarios.map((sc) => {
+            const sorted = [...gaps[sc.key]].sort((a, b) => a - b);
+            return `${sc.label.split(" ")[0]}: <strong>${sorted[Math.floor(sorted.length / 2)].toFixed(4)}</strong>`;
+          });
+
+          const rowsHtml = CATALOG.items
+            .map((f) => {
+              const cells = scenarios
+                .map((sc) => {
+                  const pct = (counts[sc.key][f.id] / N) * 100;
+                  const cls = pct > 10 ? "cell-high" : pct < 1 ? "cell-low" : "";
+                  return `<td class="${cls}">${pct.toFixed(2)}%</td>`;
+                })
+                .join("");
+              return `<tr><td>${f.speciesName} (${f.colorName})</td>${cells}</tr>`;
+            })
+            .join("");
+
+          document.getElementById("debug-output").innerHTML = `
+            <div class="notice-box" style="margin-top:12px;">
+              <div><strong>표준화 축 통계 검증 (20,000건 기준):</strong></div>
+              <div>· Part A 원점수 표준편차: X=${QUESTION_STATS.partA.X.sd.toFixed(2)}, V=${QUESTION_STATS.partA.V.sd.toFixed(2)}, Z=${QUESTION_STATS.partA.Z.sd.toFixed(2)}, Y=${QUESTION_STATS.partA.Y.sd.toFixed(2)}</div>
+              <div>· Part B 원점수 표준편차: X=${QUESTION_STATS.partB.X.sd.toFixed(2)}, V=${QUESTION_STATS.partB.V.sd.toFixed(2)}, Z=${QUESTION_STATS.partB.Z.sd.toFixed(2)}, Y=${QUESTION_STATS.partB.Y.sd.toFixed(2)}, W=${QUESTION_STATS.partB.W.sd.toFixed(2)}</div>
+              <div>· 1·2위 S 점수 차이 중앙값: ${medianGaps.join(" | ")}</div>
+            </div>
+            <div class="debug-table-wrap">
+              <table class="debug-table">
+                <thead>
+                  <tr>
+                    <th>꽃 변주 (24종)</th>
+                    ${scenarios.map((sc) => `<th>${sc.label}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+          statusEl.textContent = "시뮬레이션 완료";
+        }, 30);
+      });
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP APPLICATION
+       ========================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Mount photo module into Section 1 initially
+      document.getElementById("photo-slot-1").innerHTML = renderPhotoModuleHTML();
+      bindPhotoModuleEvents();
+
+      // Render Part B in both Section 2 and Section 3
+      document.getElementById("quiz-slot-partb-2").innerHTML = renderPartBPanelHTML("s2");
+      document.getElementById("quiz-slot-partb-3").innerHTML = renderPartBPanelHTML("s3");
+      syncAllQuestionUIs();
+
+      // Top Tab navigation + keyboard arrow support
+      const tabOrder = ["photo", "quiz", "both"];
+      tabOrder.forEach((key, idx) => {
+        const btn = document.getElementById(`tab-${key}`);
+        btn.addEventListener("click", () => switchTab(key));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            const next = tabOrder[(idx + 1) % tabOrder.length];
+            document.getElementById(`tab-${next}`).focus();
+            switchTab(next);
+          } else if (e.key === "ArrowLeft") {
+            const prev = tabOrder[(idx - 1 + tabOrder.length) % tabOrder.length];
+            document.getElementById(`tab-${prev}`).focus();
+            switchTab(prev);
+          }
+        });
+      });
+
+      // Toggle optional Part A in Section 2
+      const togglePartABtn = document.getElementById("btn-toggle-parta-2");
+      const partA2Host = document.getElementById("quiz-slot-parta-2");
+      togglePartABtn.addEventListener("click", () => {
+        const isHidden = partA2Host.classList.toggle("hidden");
+        togglePartABtn.setAttribute("aria-expanded", String(!isHidden));
+        togglePartABtn.textContent = isHidden ? "외모 자기인식 문항 열기" : "외모 자기인식 문항 접기";
+      });
+
+      // Delegated clicks for question options, TIPI, metadata, variant tabs, and cross-section buttons
+      document.body.addEventListener("click", (e) => {
+        const optBtn = e.target.closest("[data-q-group]");
+        if (optBtn) {
+          const group = optBtn.getAttribute("data-q-group");
+          const qId = optBtn.getAttribute("data-q-id");
+          const optIdx = Number(optBtn.getAttribute("data-opt-idx"));
+          if (group === "partA") {
+            state.partAAnswers[qId] = optIdx;
+          } else {
+            state.partBAnswers[qId] = optIdx;
+          }
+          refreshSelections();
+          return;
+        }
+
+        const tipiBtn = e.target.closest("[data-tipi-id]");
+        if (tipiBtn) {
+          const id = tipiBtn.getAttribute("data-tipi-id");
+          const val = Number(tipiBtn.getAttribute("data-tipi-val"));
+          state.partBAnswers[id] = val;
+          refreshSelections();
+          return;
+        }
+
+        const metaBtn = e.target.closest("[data-meta-id]");
+        if (metaBtn) {
+          const id = metaBtn.getAttribute("data-meta-id");
+          const val = metaBtn.getAttribute("data-meta-val");
+          state.partBAnswers[id] = val;
+          refreshSelections();
+          return;
+        }
+
+        const variantTab = e.target.closest("[data-variant-id]");
+        if (variantTab) {
+          const cardKey = variantTab.getAttribute("data-card-key");
+          const variantId = variantTab.getAttribute("data-variant-id");
+          state.cardVariantOverrides[cardKey] = variantId;
+          const hostEl = variantTab.closest("#result-section-1, #result-section-2, #result-section-3");
+          const renderer = hostEl && resultRenderers[hostEl.id];
+          if (renderer) renderer();
+          const again = document.querySelector(`[data-card-key="${cardKey}"][data-variant-id="${variantId}"]`);
+          if (again) again.focus();
+          return;
+        }
+
+        if (e.target.id === "btn-s1-to-s3") {
+          switchTab("both");
+          document.getElementById("quiz-slot-partb-3").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        if (e.target.id === "btn-s2-add-photo") {
+          // Move to Section 3 keeping Part B answers intact so user can add photo right away
+          switchTab("both");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        if (e.target.id === "btn-export-png-1") exportShareCardPNG(1);
+        if (e.target.id === "btn-export-png-2") exportShareCardPNG(2);
+        if (e.target.id === "btn-export-png-3") exportShareCardPNG(3);
+      });
+
+      document.getElementById("btn-calc-quiz").addEventListener("click", () => {
+        state.cardVariantOverrides = {};
+        renderSection2Results();
+      });
+
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => {
+        state.partAAnswers = {};
+        state.partBAnswers = { TIPI1: null, TIPI2: null, TIPI3: null, TIPI4: null, B7: null, B8: null };
+        state.cardVariantOverrides = {};
+        syncAllQuestionUIs();
+        document.getElementById("result-section-2").classList.add("hidden");
+      });
+
+      document.getElementById("btn-calc-both").addEventListener("click", () => {
+        state.cardVariantOverrides = {};
+        renderSection3Results();
+      });
+
+      initDebugPanelIfEnabled();
+    });
+  </script>
+</body>
+</html>
