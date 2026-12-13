@@ -1,0 +1,3631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Nail 시뮬레이터 v1.1 — 내 손과 오늘 기분에 어울리는 네일</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" />
+  <style>
+    :root {
+      --bg: #FAF8F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F4EFEA;
+      --ink: #232624;
+      --ink-muted: #5B615D;
+      --border: #E2DBD4;
+      --accent: #3A4F41;
+      --accent-hover: #2A3B30;
+      --accent-soft: #EBF1ED;
+      --rose: #B85D6E;
+      --rose-soft: #F9ECEF;
+      --warn-bg: #FFF7E6;
+      --warn-ink: #7A4F01;
+      --warn-border: #F2D08A;
+      --danger-bg: #FDECEC;
+      --danger-ink: #8A1F1F;
+      --danger-border: #F5B7B7;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(35, 38, 36, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif { font-family: 'Noto Serif KR', Georgia, serif; }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+
+    /* Header */
+    header.site-header {
+      text-align: center;
+      padding: 22px 12px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand-eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--rose);
+      background: var(--rose-soft);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.site-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 4.2vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    header.site-header p.subtitle {
+      margin: 0 auto;
+      max-width: 640px;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Top Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 46px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #2563EB;
+      outline-offset: 2px;
+    }
+
+    /* Panels & Notices */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 0.89rem;
+    }
+
+    .notice-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.87rem;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .notice-box.warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .notice-box.danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    .notice-box.info {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #C7D7CD;
+    }
+
+    /* Guide & Consent */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .guide-item {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .guide-item strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .consent-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.89rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .consent-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      background: #FCFBF9;
+      transition: all 0.15s ease;
+    }
+
+    .upload-zone.ready {
+      border-color: var(--accent);
+      background: #F7FAF8;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.91rem;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-rose {
+      background: var(--rose);
+      color: #FFFFFF;
+      border-color: var(--rose);
+    }
+
+    .btn-rose:hover:not(:disabled) {
+      background: #9B4A59;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      min-height: 36px;
+      border-radius: 9px;
+    }
+
+    .btn.active-mode {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose);
+    }
+
+    /* Photo Workspace */
+    .photo-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .photo-workspace {
+        grid-template-columns: 290px 1fr;
+      }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ECE7E0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 230px;
+    }
+
+    .canvas-wrap canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .mini-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.82rem;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    /* Questions */
+    .question-block {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-block:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .axis-pill {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .options-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.89rem;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 44px;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--accent);
+      background: #F9FBF9;
+    }
+
+    .opt-btn[aria-checked="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Profile Grid */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .profile-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #FCFBF9;
+    }
+
+    .profile-item .label {
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .profile-item .val {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .conf-chip {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .conf-high { background: var(--accent-soft); color: var(--accent); }
+    .conf-low { background: var(--warn-bg); color: var(--warn-ink); }
+
+    /* Slider */
+    .slider-card {
+      background: linear-gradient(135deg, var(--accent-soft), var(--rose-soft));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"].weight-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    /* Result Nail Cards */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .nail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .nail-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .dup-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid #EBC6CE;
+      margin-left: 6px;
+      margin-bottom: 6px;
+    }
+
+    .nail-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nail-swatch-lg {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .nail-name {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 700;
+    }
+
+    .match-score-box {
+      text-align: right;
+      background: var(--surface-alt);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .match-score-box .pct {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .match-score-box .cap {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    /* Variant Switcher Tabs */
+    .variant-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+      padding: 8px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+    }
+
+    .variant-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+    }
+
+    .variant-tab[aria-selected="true"] {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    /* Nail Preview + Shape Box */
+    .visual-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 640px) {
+      .visual-stage {
+        grid-template-columns: 280px 1fr;
+        align-items: center;
+      }
+    }
+
+    .nail-svg-box {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #FAF8F6;
+    }
+
+    .shape-guide-box {
+      background: #FCFBF9;
+      border-left: 3px solid var(--rose);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.9rem;
+    }
+
+    .salon-order-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .salon-order-text {
+      font-size: 0.87rem;
+      color: var(--ink);
+      flex: 1 1 240px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .meta-chip.in-season {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #C7D7CD;
+    }
+
+    .meta-chip.trend {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: #EBC6CE;
+    }
+
+    .meta-chip {
+      font-size: 0.79rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #232624;
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    /* Debug Panel */
+    .debug-panel {
+      border: 2px solid var(--rose);
+      background: #FFFDFD;
+      margin-top: 24px;
+    }
+
+    .debug-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table.debug-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+
+    table.debug-table th, table.debug-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.debug-table th:first-child, table.debug-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    table.debug-table th { background: var(--surface-alt); }
+    .cell-high { background: #FDECEC; color: #8A1F1F; font-weight: 700; }
+    .cell-low { background: #FFF7E6; color: #7A4F01; font-weight: 700; }
+
+    /* Footer */
+    footer.references {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    footer.references h2 {
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <span class="brand-eyebrow">PERSONAL NAIL STUDIO SIMULATOR</span>
+      <h1 class="serif">내 손에 어울리는 네일, 오늘 기분에 맞는 네일</h1>
+      <p class="subtitle">
+        손등 사진으로 언더톤을, 질문으로 어울리는 밝기·선명도와 오늘 기분·일정을 읽어 지금 시즌의 네일 아트와 맞춤 쉐입을 추천해 드립니다.
+      </p>
+      <p class="subtitle" style="margin-top:6px; font-size:0.82rem;">
+        트렌드 기준: 2026 겨울 · 지금 시즌(<span id="season-label">-</span>)에 맞는 디자인을 조금 더 우선해요.
+      </p>
+    </header>
+
+    <!-- 3 Top Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="분석 방식 선택">
+      <button type="button" class="tab-btn" role="tab" id="tab-photo" aria-selected="true" aria-controls="section-photo">
+        ① 손 사진만
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="section-quiz">
+        ② 질문만 (사진 없음)
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-both" aria-selected="false" aria-controls="section-both">
+        ③ 사진 + 질문
+      </button>
+    </nav>
+
+    <div class="notice-box" role="note">
+      <strong>참고 및 개인정보 원칙:</strong> 본 서비스는 참고용 엔터테인먼트 시뮬레이터이며 조명·필터에 따라 결과가 달라질 수 있습니다. 업로드한 손 사진은 서버로 전송되거나 저장되지 않고 브라우저 메모리 안에서만 분석되며, 삭제 버튼을 누르거나 질문 전용 탭으로 이동하면 즉시 폐기됩니다.
+    </div>
+
+    <!-- Validation inline message box -->
+    <div id="inline-alert" class="notice-box warn hidden" role="alert"></div>
+
+    <!-- SECTION 1: HAND PHOTO ONLY -->
+    <section id="section-photo" role="tabpanel" aria-labelledby="tab-photo">
+      <div id="photo-slot-1"></div>
+      <div id="result-section-1" class="hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 2: QUIZ ONLY -->
+    <section id="section-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden">
+      <div id="quiz-slot-partb-2"></div>
+
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3>선택 항목: Part A. 손 톤 자기인식(4문항) · 맞춤 쉐입(2문항)</h3>
+            <p class="muted" style="margin:0;">손 톤 문항에 답하면 '손에 어울리는 네일'과 교집합 카드, 비율 슬라이더가 열려요. 쉐입 문항은 맞춤 쉐입 추천에 쓰여요.</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-toggle-parta-2" aria-expanded="false">
+            손 톤·쉐입 문항 열기
+          </button>
+        </div>
+        <div id="quiz-slot-parta-2" class="hidden" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="action-row" style="margin-bottom:20px;">
+        <button type="button" class="btn btn-primary" id="btn-calc-quiz">질문 결과 보기</button>
+        <button type="button" class="btn" id="btn-reset-quiz">응답 초기화</button>
+      </div>
+
+      <div id="result-section-2" class="hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 3: PHOTO + QUIZ -->
+    <section id="section-both" role="tabpanel" aria-labelledby="tab-both" class="hidden">
+      <div id="photo-slot-3"></div>
+      <div id="supplement-parta-3" class="panel hidden"></div>
+      <div id="quiz-slot-partb-3"></div>
+
+      <div class="action-row" style="margin-bottom:20px;">
+        <button type="button" class="btn btn-primary" id="btn-calc-both">사진 + 기분·일정 정밀 추천 보기</button>
+      </div>
+
+      <div id="result-section-3" class="hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- Debug Panel (Hidden unless ?debug=1 or footer button clicked) -->
+    <section id="debug-container" class="panel debug-panel hidden" aria-label="분포 검증 디버그 패널">
+      <h2>분포 검증 디버그 패널 (무작위 응답자 10,000명 몬테카를로)</h2>
+      <p class="muted">
+        전체 네일 디자인의 1위 추천 비율을 검증합니다. (10% 초과 빨간색, 1% 미만 노란색)
+      </p>
+      <div class="action-row">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-run-debug">10,000명 시뮬레이션 실행</button>
+        <span id="debug-status" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="debug-output"></div>
+    </section>
+
+    <!-- References & Debug Trigger Footer -->
+    <footer class="references">
+      <h2>색채·매칭 설계 근거</h2>
+      <p style="margin:0 0 8px;">
+        CIE 15:2004 Colorimetry(sRGB → CIELAB D65 변환)로 손등 피부의 색상각을 구해 언더톤(웜/쿨)만 판단하고, 질문 응답과 함께 5축 표준화·코사인 유사도로 매칭합니다. 피부 밝기·채도는 추천에 쓰지 않습니다.
+      </p>
+      <p style="margin:0 0 8px;">
+        트렌드 데이터 기준: 2026 겨울. 참고한 흐름 —
+        <a href="https://www.vogue.co.kr/2026/02/20/2026%EB%85%84%EC%97%90-%EC%9C%A0%ED%96%89%ED%95%A0-%EB%84%A4%EC%9D%BC-%EC%BB%AC%EB%9F%AC-9%EA%B0%80%EC%A7%80/" target="_blank" rel="noopener">보그 코리아 '2026년에 유행할 네일 컬러 9가지'</a>,
+        <a href="https://www.vogue.co.kr/2026/01/07/2026%EB%85%84-%EA%B0%80%EC%9E%A5-%EA%B9%94%EB%81%94%ED%95%9C-%EB%84%A4%EC%9D%BC-%ED%8A%B8%EB%A0%8C%EB%93%9C-%EC%9C%A0%EB%A6%AC-%EC%86%90%ED%86%B1" target="_blank" rel="noopener">'2026년 가장 깔끔한 네일 트렌드, 유리 손톱'</a>,
+        <a href="https://www.perfectcorp.com/ko/consumer/blog/nail" target="_blank" rel="noopener">2026 겨울 네일 트렌드(벨벳 프렌치·블랙 체리·초콜릿 스웨이드)</a>.
+        트렌드는 빠르게 바뀌므로 분기마다 데이터를 갱신하는 것을 권장합니다.
+      </p>
+      <div class="action-row">
+        <button type="button" class="btn btn-sm" id="btn-open-debug">분포 검증 디버그 패널 열기</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <canvas id="share-export-canvas" width="900" height="1120" class="hidden" aria-hidden="true"></canvas>
+
+  <script>
+    /* =========================================================================
+       1. TOP-LEVEL CONSTANTS (NAILS, QUESTIONS, CALIBRATION, SCORING)
+       ========================================================================= */
+    const NAILS = [
+      {
+        familyId: "magnetic",
+        familyName: "자석(캣아이) · 벨벳 네일",
+        effectType: "magnetic",
+        y: -2,
+        duration: "약 70~90분(참고)",
+        careLevel: "보통 (자석 파우더 광택 유지력 좋음)",
+        variants: [
+          {
+            id: "mag_silver",
+            seasons: ["summer", "winter"],
+            name: "실버 플래시 자석",
+            hex: "#C8D2DC",
+            xOverride: -6,
+            y: -4,
+            w: 4,
+            moods: ["chic", "refresh"],
+            occasions: ["party", "travel", "daily"],
+            officeFit: "보통 (은은한 광택)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "실버 링과 매치하면 손끝이 훨씬 시원하고 도시적으로 보입니다.",
+            salonOrder: "실버 플래시 자석 젤을 맑게 올린 뒤, 빛을 중앙으로 동그랗게 모아 입체감을 살려주세요."
+          },
+          {
+            id: "mag_rose",
+            seasons: ["all"],
+            name: "로즈핑크 캣아이",
+            hex: "#E8A2B2",
+            xOverride: null,
+            y: 5,
+            w: 2,
+            moods: ["romantic", "healing"],
+            occasions: ["date", "wedding", "daily"],
+            officeFit: "높음 (단정·화사)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "로즈골드·실버 모두 잘 어울리며 혈색을 부드럽게 밝혀줍니다.",
+            salonOrder: "로즈핑크 자석 젤을 2콧 바르고, 자석 빛을 손톱 중앙에 부드럽게 띄워주세요."
+          },
+          {
+            id: "mag_ruby",
+            seasons: ["autumn", "winter"],
+            name: "다크 루비 버건디 자석",
+            hex: "#5E1324",
+            xOverride: -5,
+            y: -3,
+            w: 5,
+            moods: ["chic", "romantic"],
+            occasions: ["party", "date"],
+            officeFit: "보통 (강렬한 포인트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "깊은 와인빛 벨벳 광이 손끝을 또렷하고 정돈돼 보이게 합니다.",
+            salonOrder: "딥 버건디 베이스 위에 루비빛 자석 젤을 올려 깊은 벨벳 광택이 돌게 해주세요."
+          },
+          {
+            id: "mag_champagne",
+            seasons: ["all"],
+            name: "샴페인 골드 자석",
+            hex: "#DFC498",
+            xOverride: null,
+            y: 2,
+            w: 3,
+            moods: ["healing", "romantic"],
+            occasions: ["wedding", "party", "daily"],
+            officeFit: "높음 (고급스러운 데일리)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "골드 액세서리와 찰떡이며 격식 있는 자리에서도 과하지 않습니다.",
+            salonOrder: "웜한 샴페인 골드 자석 젤을 얇게 깔고 은은한 사선 빛으로 마무리해 주세요."
+          },
+          {
+            id: "mag_midnight",
+            seasons: ["autumn", "winter"],
+            name: "미드나잇 블루 자석",
+            hex: "#233A6B",
+            xOverride: null,
+            y: -6,
+            w: 6,
+            moods: ["chic", "kitsch"],
+            occasions: ["party", "travel"],
+            officeFit: "낮음 (개성 포인트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "밤하늘 은하수 같은 오묘한 반짝임이 쿨톤 손에 특히 시크합니다.",
+            salonOrder: "네이비 베이스에 미드나잇 블루 자석 젤을 올려 은하수처럼 사선 광을 빼주세요."
+          },
+          {
+            id: "mag_velvet_french",
+            seasons: ["autumn", "winter"],
+            trendTag: "2026 겨울 트렌드",
+            name: "초콜릿 벨벳 프렌치",
+            hex: "#5C3A2E",
+            xOverride: null,
+            y: -1,
+            w: 3,
+            moods: ["chic", "healing"],
+            occasions: ["daily", "date", "party"],
+            officeFit: "높음 (은은한 벨벳 광)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "손톱 끝에만 벨벳 광을 얹어 니트·코트 차림과 자연스럽게 어울립니다.",
+            salonOrder: "누드 시럽 베이스에 손톱 끝만 초콜릿 브라운 자석 젤로 얇게 프렌치를 넣고, 자석을 넓게 대서 벨벳처럼 부드러운 광을 내주세요."
+          }
+        ]
+      },
+      {
+        familyId: "syrup",
+        familyName: "시럽 · 젤리 네일",
+        effectType: "syrup",
+        y: 7,
+        duration: "약 50~60분(참고)",
+        careLevel: "쉬움 (자라나도 경계가 자연스러움)",
+        variants: [
+          {
+            id: "syrup_strawberry",
+            seasons: ["all"],
+            name: "딸기우유 핑크 시럽",
+            hex: "#F7CBD6",
+            xOverride: null,
+            y: 8,
+            w: -6,
+            moods: ["romantic", "healing"],
+            occasions: ["daily", "date", "wedding"],
+            officeFit: "매우 높음 (청순 데일리)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "손톱 바디가 맑고 건강해 보여 누구나 실패 없는 기본템입니다.",
+            salonOrder: "투명감 있는 딸기우유 핑크 시럽 젤을 2~3콧 맑게 쌓아 통통한 광택으로 마무리해 주세요."
+          },
+          {
+            id: "syrup_peach",
+            seasons: ["spring", "summer"],
+            name: "피치 코랄 과즙 시럽",
+            hex: "#F7B099",
+            xOverride: null,
+            y: 7,
+            w: -4,
+            moods: ["refresh", "romantic"],
+            occasions: ["date", "travel", "none"],
+            officeFit: "높음 (생기 있는 톤)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "웜톤 손등에 생기를 불어넣어 주는 복숭아 과즙 컬러입니다.",
+            salonOrder: "맑은 피치 코랄 시럽 젤을 손톱 끝이 살짝 비치게 2콧 올려 젤리처럼 표현해 주세요."
+          },
+          {
+            id: "syrup_iceblue",
+            seasons: ["summer"],
+            name: "아이스 블루 워터드롭 시럽",
+            hex: "#B8DCF2",
+            xOverride: null,
+            y: 4,
+            w: 1,
+            moods: ["refresh", "healing"],
+            occasions: ["travel", "none"],
+            officeFit: "보통 (청량 포인트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "여름·바다 여행이나 답답한 기분을 시원하게 환기할 때 좋습니다.",
+            salonOrder: "투명한 아이스 블루 시럽 젤을 맑게 2콧 올리고 클리어 탑젤로 유리알 광택을 내주세요."
+          },
+          {
+            id: "syrup_nude",
+            seasons: ["all"],
+            name: "밀키 누드 베이지 시럽",
+            hex: "#EFE3D6",
+            xOverride: 3,
+            y: 5,
+            w: -8,
+            moods: ["healing"],
+            occasions: ["daily", "wedding"],
+            officeFit: "매우 높음 (면접·하객 추천)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "손가락이 길어 보이고 어떤 옷차림에도 단정하게 어우러집니다.",
+            salonOrder: "내 손톱 색과 자연스럽게 어우러지는 밀키 누드 베이지 시럽을 얇게 2콧 올려주세요."
+          },
+          {
+            id: "syrup_black_cherry",
+            seasons: ["autumn", "winter"],
+            trendTag: "2026 겨울 트렌드",
+            name: "블랙 체리 잼 시럽",
+            hex: "#4A0F1E",
+            xOverride: null,
+            y: 3,
+            w: 2,
+            moods: ["romantic", "chic"],
+            occasions: ["date", "party", "daily"],
+            officeFit: "보통 (깊은 포인트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "검붉은 색을 맑게 쌓아 잼처럼 비치는 깊이감이 연말 분위기와 잘 어울립니다.",
+            salonOrder: "블랙 체리 컬러 시럽 젤을 얇게 여러 번 쌓아, 속이 은은하게 비치는 잼 같은 광택으로 마무리해 주세요."
+          },
+          {
+            id: "syrup_cloud",
+            seasons: ["all"],
+            trendTag: "2026 올해의 컬러",
+            name: "클라우드 댄서 밀키 화이트",
+            hex: "#F0EEE9",
+            xOverride: null,
+            y: 6,
+            w: -6,
+            moods: ["healing", "romantic"],
+            occasions: ["daily", "wedding"],
+            officeFit: "매우 높음 (깨끗한 데일리)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "팬톤 2026 올해의 컬러 클라우드 댄서처럼 포근한 오프화이트라 어떤 손톤에도 무난합니다.",
+            salonOrder: "부드러운 오프화이트 밀키 시럽 젤을 2콧 얇게 올려 구름처럼 은은하게 비치도록 해주세요."
+          }
+        ]
+      },
+      {
+        familyId: "cheek",
+        familyName: "치크 · 오라(Aura) 네일",
+        effectType: "cheek",
+        y: 6,
+        duration: "약 70~85분(참고)",
+        careLevel: "보통 (자연스러운 그라데이션 유지)",
+        variants: [
+          {
+            id: "cheek_peach_french",
+            seasons: ["spring", "summer"],
+            name: "피치 치크 + 마이크로 프렌치",
+            hex: "#F9C8B9",
+            xOverride: null,
+            y: 6,
+            w: 2,
+            moods: ["romantic", "refresh"],
+            occasions: ["date", "wedding", "daily"],
+            officeFit: "높음 (세련된 포인트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "손톱 중앙의 수채화 홍조와 얇은 프렌치 라인이 손끝을 여리하게 만듭니다.",
+            salonOrder: "누드 시럽 베이스에 중앙 피치 치크 그라데이션을 넣고, 손톱 끝에 얇은 화이트 마이크로 프렌치를 그려주세요."
+          },
+          {
+            id: "aura_lavender",
+            seasons: ["spring", "summer"],
+            name: "라벤더 핑크 오라",
+            hex: "#D7B8EA",
+            xOverride: null,
+            y: 7,
+            w: 4,
+            moods: ["romantic", "kitsch"],
+            occasions: ["date", "party", "none"],
+            officeFit: "보통 (몽환적 감성)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "쿨톤 손등의 노란기를 중화하며 몽환적인 분위기를 연출합니다.",
+            salonOrder: "맑은 베이스 중앙에 라벤더와 핑크가 부드럽게 번지는 오라 네일로 표현해 주세요."
+          },
+          {
+            id: "aura_sunset",
+            seasons: ["summer"],
+            name: "코랄 선셋 오라",
+            hex: "#F4977E",
+            xOverride: null,
+            y: 5,
+            w: 5,
+            moods: ["refresh", "kitsch"],
+            occasions: ["travel", "none", "party"],
+            officeFit: "보통 (화사한 포인트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "햇살 아래에서 특히 예쁘고 사진이 잘 나오는 휴양지 추천 아트입니다.",
+            salonOrder: "따뜻한 코랄 오렌지 컬러가 손톱 중앙에서 바깥으로 퍼지는 선셋 오라 네일로 해주세요."
+          }
+        ]
+      },
+      {
+        familyId: "sticker",
+        familyName: "네일 스티커 · 데칼 · 도트",
+        effectType: "sticker",
+        y: 4,
+        duration: "약 60~75분(참고)",
+        careLevel: "쉬움 (파츠보다 걸림이 적음)",
+        variants: [
+          {
+            id: "stk_ballet",
+            seasons: ["all"],
+            name: "발레코어 리본·실버 스티커",
+            hex: "#F4ECEF",
+            xOverride: -3,
+            y: 8,
+            w: 6,
+            moods: ["romantic", "kitsch"],
+            occasions: ["date", "party", "none"],
+            officeFit: "보통 (사랑스러운 포인트)",
+            bulky: false,
+            kitschy: true,
+            comboTip: "입체 파츠 대신 얇은 리본 스티커를 써서 걸림 없이 발레코어 무드를 냅니다.",
+            salonOrder: "밀키 핑크 시럽 베이스 위에 양손 2~3개 손가락에 얇은 실버 리본 스티커를 올려 매끈하게 오버레이해 주세요."
+          },
+          {
+            id: "stk_kitsch",
+            seasons: ["spring", "summer"],
+            name: "키치 하트·체리 스티커",
+            hex: "#FFE17D",
+            xOverride: null,
+            y: 6,
+            w: 9,
+            moods: ["kitsch", "refresh"],
+            occasions: ["travel", "party", "none"],
+            officeFit: "낮음 (통통 튀는 키치)",
+            bulky: false,
+            kitschy: true,
+            comboTip: "버터 옐로우와 체리·하트 조합으로 볼 때마다 기분이 좋아지는 디자인입니다.",
+            salonOrder: "버터 옐로우 시럽 바탕에 작은 체리와 하트 스티커를 귀엽게 배치해 주세요."
+          },
+          {
+            id: "stk_minimal_gold",
+            seasons: ["all"],
+            name: "미니멀 골드 별·라인 데칼",
+            hex: "#EAD7C3",
+            xOverride: null,
+            y: -1,
+            w: 2,
+            moods: ["healing", "chic"],
+            occasions: ["daily", "wedding", "date"],
+            officeFit: "높음 (깔끔한 주얼리 느낌)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "심플한 누드 톤에 얇은 골드 별·라인 데칼을 더해 반지 같은 포인트를 줍니다.",
+            salonOrder: "스킨 베이지 베이스 위에 아주 얇은 골드 별과 라인 스티커로 미니멀하게 포인트만 주세요."
+          },
+          {
+            id: "stk_cubic_dot",
+            seasons: ["all"],
+            name: "큐빅 도트 포인트 네일",
+            hex: "#DCE6F2",
+            xOverride: null,
+            y: 1,
+            w: 3,
+            moods: ["refresh", "chic"],
+            occasions: ["daily", "date", "party"],
+            officeFit: "높음 (단정한 반짝임)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "큐티클 라인에 작은 도트·초소형 스톤을 하나씩 올려 단정하게 반짝입니다.",
+            salonOrder: "맑은 라이트 블루그레이 시럽 위에 큐티클 중앙마다 작은 실버 도트 포인트를 올려주세요."
+          }
+        ]
+      },
+      {
+        familyId: "chrome",
+        familyName: "크롬 · 진주광 · 글라스 · 3D",
+        effectType: "chrome",
+        y: -1,
+        duration: "약 75~95분(참고)",
+        careLevel: "주의 필요 (파우더·입체 젤 끝부분 마찰 주의)",
+        variants: [
+          {
+            id: "chr_pearl",
+            seasons: ["all"],
+            name: "진주광 글레이즈드 화이트",
+            hex: "#F6F4F0",
+            xOverride: -4,
+            y: 3,
+            w: 1,
+            moods: ["healing", "romantic"],
+            occasions: ["wedding", "date", "daily"],
+            officeFit: "높음 (우아한 진주 광택)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "웨딩·하객 네일로 꾸준히 사랑받는 투명하고 고급스러운 진주 파우더 광택입니다.",
+            salonOrder: "밀키 화이트 시럽 위에 화이트 진주 파우더를 문질러 글레이즈드 도넛 광택을 내주세요."
+          },
+          {
+            id: "chr_pink",
+            seasons: ["spring", "summer"],
+            name: "핑크 크롬 글로우",
+            hex: "#F0B5CC",
+            xOverride: null,
+            y: 4,
+            w: 5,
+            moods: ["refresh", "romantic"],
+            occasions: ["party", "date", "travel"],
+            officeFit: "보통 (트렌디한 광택)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "조명에 따라 오묘하게 빛나는 핑크 미러 광택이 시선을 사로잡습니다.",
+            salonOrder: "라이트 핑크 베이스 위에 핑크 빔 크롬 파우더를 올려 매끈한 글로우로 마무리해 주세요."
+          },
+          {
+            id: "chr_emerald",
+            seasons: ["autumn", "winter"],
+            name: "에메랄드 미러 크롬",
+            hex: "#1F6B56",
+            xOverride: null,
+            y: -7,
+            w: 8,
+            moods: ["chic", "kitsch"],
+            occasions: ["party", "travel"],
+            officeFit: "낮음 (강렬한 아트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "연말 파티나 패셔너블한 룩에 확실한 존재감을 주는 딥 그린 크롬입니다.",
+            salonOrder: "딥 그린 베이스에 에메랄드 미러 크롬 파우더를 꽉 채워 금속 광택을 살려주세요."
+          },
+          {
+            id: "chr_waterdrop",
+            seasons: ["summer"],
+            name: "3D 클리어 물방울 젤",
+            hex: "#D9EEFA",
+            xOverride: null,
+            y: 2,
+            w: 8,
+            moods: ["kitsch", "refresh"],
+            occasions: ["travel", "party", "none"],
+            officeFit: "낮음 (입체 포인트)",
+            bulky: true,
+            kitschy: true,
+            comboTip: "투명한 입체 물방울 젤을 올려 촉촉하고 유니크한 질감을 즐길 수 있습니다.",
+            salonOrder: "맑은 아쿠아 시럽 위에 클리어 빌더 젤로 크기 다른 3D 물방울을 몇 군데 입체감 있게 올려주세요."
+          },
+          {
+            id: "chr_glass",
+            seasons: ["all"],
+            trendTag: "2026 트렌드",
+            name: "글라스 네일 (클리어 크롬)",
+            hex: "#E9EEF1",
+            xOverride: null,
+            y: 2,
+            w: 3,
+            moods: ["refresh", "chic"],
+            occasions: ["daily", "date", "party"],
+            officeFit: "높음 (맑은 광택)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "크롬을 투명 젤 아래에 깔아 유리처럼 맑게 반사되는, 크롬보다 은은한 광택입니다.",
+            salonOrder: "크롬 파우더를 얇게 먼저 올리고, 그 위에 투명 빌더 젤을 도톰하게 덮어 유리처럼 매끈한 광택을 내주세요."
+          },
+          {
+            id: "chr_oyster",
+            seasons: ["autumn", "winter"],
+            trendTag: "2026 트렌드",
+            name: "오이스터 그레이 펄",
+            hex: "#B8B1A8",
+            xOverride: null,
+            y: -2,
+            w: 2,
+            moods: ["chic", "healing"],
+            occasions: ["daily", "wedding", "party"],
+            officeFit: "높음 (차분한 펄)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "굴 껍데기처럼 은은한 회색 펄이 깊이감을 주면서도 과하지 않습니다.",
+            salonOrder: "웜 그레이 베이스에 오로라 펄 파우더를 얇게 문질러 굴 껍데기 같은 은은한 광을 내주세요."
+          }
+        ]
+      },
+      {
+        familyId: "classic",
+        familyName: "프렌치 · 클래식 · 매트",
+        effectType: "classic",
+        y: -5,
+        duration: "약 55~70분(참고)",
+        careLevel: "쉬움 (매트는 오염 주의, 풀컬러는 깔끔)",
+        variants: [
+          {
+            id: "cls_french",
+            seasons: ["all"],
+            name: "마이크로 화이트 프렌치",
+            hex: "#F8F7F4",
+            xOverride: -3,
+            y: -3,
+            w: -5,
+            moods: ["healing", "chic"],
+            occasions: ["daily", "wedding"],
+            officeFit: "매우 높음 (정석 오피스·하객)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "짧은 손톱에도 손끝이 길고 깔끔해 보이는 클래식 프렌치입니다.",
+            salonOrder: "투명 핑크 베이스에 손톱 끝 1~1.5mm만 아주 얇게 화이트 마이크로 프렌치 라인을 그려주세요."
+          },
+          {
+            id: "cls_cherry",
+            seasons: ["autumn", "winter"],
+            name: "웜 체리 레드 풀컬러",
+            hex: "#C92434",
+            xOverride: null,
+            y: -2,
+            w: -3,
+            moods: ["refresh", "chic"],
+            occasions: ["party", "date", "none"],
+            officeFit: "보통 (선명한 포인트)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "짧게 다듬은 라운드/스퀘어 손톱에 바르면 가장 세련된 체리 레드입니다.",
+            salonOrder: "맑고 선명한 웜 체리 레드 컬러를 2콧 꽉 채워 풀컬러로 깔끔하게 발라주세요."
+          },
+          {
+            id: "cls_sage_matte",
+            seasons: ["spring", "autumn"],
+            name: "세이지 그린 매트",
+            hex: "#8FA391",
+            xOverride: null,
+            y: -4,
+            w: 0,
+            moods: ["healing"],
+            occasions: ["daily", "none"],
+            officeFit: "높음 (차분한 감성)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "광택을 뺀 벨벳 매트 탑젤이 차분하고 감각적인 무드를 완성합니다.",
+            salonOrder: "차분한 세이지 그린 컬러를 풀컬러로 바르고 무광(매트) 탑젤로 보송하게 마무리해 주세요."
+          },
+          {
+            id: "cls_espresso",
+            seasons: ["autumn", "winter"],
+            name: "에스프레소 초코 브라운",
+            hex: "#4E3227",
+            xOverride: null,
+            y: -6,
+            w: -4,
+            moods: ["chic", "healing"],
+            occasions: ["daily", "date", "party"],
+            officeFit: "높음 (가을·겨울 데일리)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "니트·코트와 잘 어울리며 웜톤 손을 고급스럽고 깊이 있게 보여줍니다.",
+            salonOrder: "깊은 에스프레소 초코 브라운 풀컬러를 매끈한 유광 탑젤로 깔끔하게 발라주세요."
+          },
+          {
+            id: "cls_charcoal",
+            seasons: ["autumn", "winter"],
+            name: "차콜 그레이 풀컬러",
+            hex: "#4A4E54",
+            xOverride: -5,
+            y: -8,
+            w: -2,
+            moods: ["chic"],
+            occasions: ["daily", "none"],
+            officeFit: "높음 (모던 미니멀)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "군더더기 없는 시크한 미니멀 룩과 실버 액세서리에 완벽하게 어울립니다.",
+            salonOrder: "쿨한 차콜 그레이 컬러를 풀컬러로 꽉 채워 시크하게 마무리해 주세요."
+          },
+          {
+            id: "cls_amethyst",
+            seasons: ["autumn", "winter"],
+            trendTag: "2026 트렌드",
+            name: "스모키 애미시스트",
+            hex: "#5E4A6B",
+            xOverride: null,
+            y: -4,
+            w: 1,
+            moods: ["chic", "romantic"],
+            occasions: ["party", "date", "daily"],
+            officeFit: "보통 (차분한 보라)",
+            bulky: false,
+            kitschy: false,
+            comboTip: "회색빛이 섞인 깊은 보라라 차분하면서도 신비로운 분위기를 줍니다.",
+            salonOrder: "그레이가 섞인 스모키 퍼플 컬러를 2콧 풀컬러로 바르고 유광 탑젤로 마무리해 주세요."
+          }
+        ]
+      }
+    ];
+
+    const QUESTIONS = {
+      // Part A: A1~A4 describe what suits the hand (fit vector X·V·Z). A5·A6 are used only for nail shape.
+      partA: [
+        {
+          id: "A1",
+          label: "A1. 평소 느끼는 내 손등 피부 톤은?",
+          axes: ["X"],
+          options: [
+            { label: "노란기·복숭아기가 도는 따뜻한 웜 톤", values: { X: 7 } },
+            { label: "붉은기·푸른기가 도는 맑은 쿨 톤", values: { X: -7 } },
+            { label: "웜과 쿨의 중간 뉴트럴 톤", values: { X: 0 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A2",
+          label: "A2. 손에 끼었을 때 더 화사해 보이는 반지·팔찌는?",
+          axes: ["X"],
+          options: [
+            { label: "골드 / 로즈골드", values: { X: 6 } },
+            { label: "실버 / 화이트골드", values: { X: -6 } },
+            { label: "둘 다 비슷하게 어울림", values: { X: 0 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A3",
+          label: "A3. 손이 더 화사해 보이는 네일 밝기는?",
+          axes: ["V"],
+          options: [
+            { label: "밝은 파스텔·누드 계열", values: { V: 7 } },
+            { label: "깊은 버건디·브라운·네이비 계열", values: { V: -7 } },
+            { label: "둘 다 잘 어울려요", values: { V: 0 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A4",
+          label: "A4. 손이 더 정돈돼 보이는 컬러 느낌은?",
+          axes: ["Z"],
+          options: [
+            { label: "선명하고 또렷한 컬러", values: { Z: 7 } },
+            { label: "맑고 부드러운 시럽·뮤트 컬러", values: { Z: -7 } },
+            { label: "둘 다 비슷해요", values: { Z: 0 } },
+            { label: "잘 모르겠어요", values: null }
+          ]
+        },
+        {
+          id: "A5",
+          label: "A5. 내 손·손가락 형태에 가장 가까운 것은?",
+          axes: [],
+          shapeOnly: true,
+          options: [
+            { label: "손가락이 짧거나 아담한 편", values: {}, shapeKey: "short" },
+            { label: "손가락이 길고 가는 편", values: {}, shapeKey: "long" },
+            { label: "손가락 마디가 도드라지는 편", values: {}, shapeKey: "knuckle" },
+            { label: "손톱 바디가 넓고 평평한 편", values: {}, shapeKey: "wide" },
+            { label: "잘 모르겠어요", values: null, shapeKey: "unknown" }
+          ]
+        },
+        {
+          id: "A6",
+          label: "A6. 평소 손톱 길이와 강도는?",
+          axes: [],
+          shapeOnly: true,
+          options: [
+            { label: "짧고 잘 부러지는 편", values: {}, strengthKey: "weak" },
+            { label: "보통 길이와 강도", values: {}, strengthKey: "normal" },
+            { label: "길고 튼튼한 편", values: {}, strengthKey: "strong" }
+          ]
+        }
+      ],
+      partB: [
+        {
+          id: "B1",
+          label: "B1. 요즘 내 기분과 가장 가까운 것은?",
+          axes: ["V", "Z", "W"],
+          options: [
+            { label: "기분전환·텐션업이 필요해!", values: { V: 4, Z: 7, W: 2 }, mood: "refresh" },
+            { label: "차분한 힐링과 위로가 필요해", values: { V: 5, Z: -7, W: -5 }, mood: "healing" },
+            { label: "당당하고 시크하게 몰입하고 싶어", values: { V: -7, Z: 2, W: -1 }, mood: "chic" },
+            { label: "설렘·로맨틱한 무드를 즐기고 싶어", values: { V: 6, Z: -2, W: 1 }, mood: "romantic" },
+            { label: "키치하고 유니크하게 확 튀고 싶어", values: { V: 2, Z: 6, W: 8 }, mood: "kitsch" }
+          ]
+        },
+        {
+          id: "B2",
+          label: "B2. 다가오는 기념일이나 주요 일정이 있나요?",
+          axes: ["V", "Z", "W"],
+          options: [
+            { label: "데일리·오피스·학교 (무난한 일상)", values: { V: 4, Z: -5, W: -7 }, occasion: "daily" },
+            { label: "연인 데이트·기념일", values: { V: 3, Z: 1, W: 1 }, occasion: "date" },
+            { label: "결혼식 하객·면접·격식 있는 자리", values: { V: 6, Z: -6, W: -6 }, occasion: "wedding" },
+            { label: "여행·바다·페스티벌", values: { V: 2, Z: 7, W: 6 }, occasion: "travel" },
+            { label: "생일·연말파티·크리스마스", values: { V: -6, Z: 6, W: 6 }, occasion: "party" },
+            { label: "특별한 날 없이 오직 기분전환!", values: { V: 0, Z: 2, W: 2 }, occasion: "none" }
+          ]
+        },
+        {
+          id: "B3",
+          label: "B3. 지금 가장 끌리는 네일 기법은?",
+          axes: ["Y", "W"],
+          options: [
+            { label: "맑고 투명한 시럽·젤리 네일", values: { Y: 7, W: -5 }, family: "syrup" },
+            { label: "영롱하게 빛나는 자석(캣아이)·벨벳 네일", values: { Y: -1, W: 3 }, family: "magnetic" },
+            { label: "수채화처럼 번지는 치크·오라 그라데이션", values: { Y: 6, W: 3 }, family: "cheek" },
+            { label: "귀엽고 감각적인 스티커·데칼·도트 아트", values: { Y: 3, W: 6 }, family: "sticker" },
+            { label: "크롬·진주광·글라스·3D 물방울", values: { Y: -2, W: 6 }, family: "chrome" },
+            { label: "깔끔한 프렌치·풀컬러·벨벳 매트", values: { Y: -6, W: -5 }, family: "classic" },
+            { label: "아직 모르겠어요 (추천해 주세요)", values: { Y: 0, W: 0 }, family: null }
+          ]
+        },
+        {
+          id: "B4",
+          label: "B4. 본능적으로 시선이 가는 컬러 무드는?",
+          axes: ["X", "V", "Z"],
+          options: [
+            { label: "웜 피치·코랄·체리 계열", values: { X: 8, V: 2, Z: 6 } },
+            { label: "쿨 아이스블루·라벤더·실버 계열", values: { X: -8, V: 4, Z: 2 } },
+            { label: "밀키 누드·화이트·베이지 계열", values: { X: 2, V: 8, Z: -6 } },
+            { label: "딥 버건디·초코·차콜·에메랄드 계열", values: { X: -2, V: -9, Z: 2 } }
+          ]
+        },
+        {
+          id: "B5",
+          label: "B5. 평소 일상과 손 사용 습관은?",
+          axes: ["Y", "W"],
+          options: [
+            { label: "타이핑·운동 등 손을 많이 씀 (짧고 매끈한 네일 선호)", values: { Y: -3, W: -6 }, lifestyle: "busy" },
+            { label: "보통의 일상 (적당한 포인트는 괜찮아요)", values: { Y: 0, W: 0 }, lifestyle: "normal" },
+            { label: "손 관리 여유 있음 (긴 쉐입·입체 포인트 OK)", values: { Y: 4, W: 6 }, lifestyle: "free" }
+          ]
+        },
+        {
+          id: "B6",
+          label: "B6. 내가 추구하는 손끝 분위기는?",
+          axes: ["Y", "W"],
+          options: [
+            { label: "단정하고 질리지 않는 클래식", values: { Y: -2, W: -7 } },
+            { label: "여리여리하고 사랑스러운 감성", values: { Y: 8, W: 0 } },
+            { label: "시크하고 도시적인 포인트", values: { Y: -7, W: 2 } },
+            { label: "개성 넘치고 시선 끄는 아트", values: { Y: 1, W: 8 } }
+          ]
+        }
+      ]
+    };
+
+    const CALIBRATION = {
+      // Undertone from the hue angle of back-of-hand skin. Initial estimates: calibrate with real hand photos.
+      hSkinCenter: 55,
+      hSkinScale: 5.5,
+      grayWorldWarnThreshold: 0.14,
+      minConfidenceThreshold: 0.5,
+      // Rough CIELAB range of human skin; a patch outside it is treated as "not skin"
+      skinBounds: { L: [20, 92], a: [2, 35], b: [4, 40], h: [20, 85] },
+      hueInterpPoints: [
+        [0, -3], [20, 0], [40, 6], [70, 9], [90, 10], [110, 6],
+        [150, 0], [200, -6], [250, -10], [300, -10], [330, -6], [360, -3]
+      ]
+    };
+
+    const SCORING = {
+      axes: ["X", "V", "Z", "Y", "W"],
+      axisMeta: {
+        X: { name: "색온도", short: "색온도", neg: "쿨", pos: "웜", negDesc: "쿨톤", posDesc: "웜톤", midDesc: "뉴트럴 톤" },
+        V: { name: "명도", short: "밝기", neg: "딥", pos: "라이트", negDesc: "깊은 컬러", posDesc: "밝은 컬러", midDesc: "중간 밝기" },
+        Z: { name: "채도·선명도", short: "선명도", neg: "뮤트·시럽", pos: "비비드", negDesc: "맑고 부드러운 컬러", posDesc: "선명한 컬러", midDesc: "중간 선명도" },
+        Y: { name: "실루엣·무드", short: "무드", neg: "직선·시크", pos: "곡선·여리", negDesc: "시크한 무드", posDesc: "여리한 무드", midDesc: "균형 잡힌 무드" },
+        W: { name: "장식성·개성", short: "장식성", neg: "미니멀", pos: "아트·유니크", negDesc: "미니멀한 디자인", posDesc: "아트 포인트", midDesc: "적당한 포인트" }
+      },
+      defaultAlpha: 0.5,
+      monteCarloSamples: 10000,
+      bonusMood: 0.03,
+      bonusOccasion: 0.03,
+      bonusFamily: 0.03,
+      penaltyPractical: -0.08,
+      seasonBonus: 0.03, // +in season, -out of season, 0 for year-round designs
+      minActiveAxes: 3, // fewer axes: distance kernel instead of cosine (cosine collapses to ties)
+      kernelSigma: 1.0
+    };
+
+    /* =========================================================================
+       2. COLOR SCIENCE (sRGB -> CIELAB D65) & NAIL CATALOG STANDARDIZATION
+       ========================================================================= */
+    function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "").trim();
+      const n = parseInt(clean, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function srgbToLinear(c8) {
+      const u = c8 / 255;
+      return u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4);
+    }
+
+    function rgbToLab(r, g, b) {
+      const rl = srgbToLinear(r), gl = srgbToLinear(g), bl = srgbToLinear(b);
+      const X = 0.4124564 * rl + 0.3575761 * gl + 0.1804375 * bl;
+      const Y = 0.2126729 * rl + 0.7151522 * gl + 0.0721750 * bl;
+      const Z = 0.0193339 * rl + 0.1191920 * gl + 0.9503041 * bl;
+      const d = 6 / 29;
+      const f = (t) => (t > d * d * d ? Math.cbrt(t) : t / (3 * d * d) + 4 / 29);
+      const fx = f(X / 0.95047), fy = f(Y / 1.0), fz = f(Z / 1.08883);
+      const L = 116 * fy - 16;
+      const a = 500 * (fx - fy);
+      const bVal = 200 * (fy - fz);
+      const C = Math.hypot(a, bVal);
+      const h = ((Math.atan2(bVal, a) * 180) / Math.PI + 360) % 360;
+      return { L, a, b: bVal, C, h };
+    }
+
+    function interpHue(h) {
+      const pts = CALIBRATION.hueInterpPoints;
+      const w = ((h % 360) + 360) % 360;
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (w >= pts[i][0] && w <= pts[i + 1][0]) {
+          const t = (w - pts[i][0]) / (pts[i + 1][0] - pts[i][0]);
+          return pts[i][1] + t * (pts[i + 1][1] - pts[i][1]);
+        }
+      }
+      return -3;
+    }
+
+    function buildCatalog() {
+      const flat = [];
+      for (const fam of NAILS) {
+        for (const v of fam.variants) {
+          const { r, g, b } = hexToRgb(v.hex);
+          const lab = rgbToLab(r, g, b);
+          const autoX = interpHue(lab.h) * Math.min(1, lab.C / 25);
+          const X = v.xOverride !== null && v.xOverride !== undefined ? v.xOverride : autoX;
+          const V = clamp((lab.L - 55) / 4.5, -10, 10);
+          const Z = clamp((lab.C - 40) / 4, -10, 10);
+          const Y = v.y !== undefined ? v.y : fam.y;
+          const W = v.w;
+          flat.push({
+            ...v,
+            familyId: fam.familyId,
+            familyName: fam.familyName,
+            effectType: fam.effectType,
+            duration: fam.duration,
+            careLevel: fam.careLevel,
+            rawVector: { X, V, Z, Y, W },
+            lab
+          });
+        }
+      }
+
+      const stats = {};
+      for (const ax of SCORING.axes) {
+        const vals = flat.map((i) => i.rawVector[ax]);
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const sd = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length) || 1;
+        stats[ax] = { mean, sd };
+      }
+
+      for (const item of flat) {
+        item.zVector = {};
+        for (const ax of SCORING.axes) {
+          item.zVector[ax] = (item.rawVector[ax] - stats[ax].mean) / stats[ax].sd;
+        }
+      }
+      return { items: flat, stats };
+    }
+
+    const CATALOG = buildCatalog();
+
+    /* =========================================================================
+       3. MONTE CARLO QUESTION STANDARDIZATION (10,000 SAMPLES)
+       ========================================================================= */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function computeRawPart(list, answers) {
+      const sums = { X: 0, V: 0, Z: 0, Y: 0, W: 0 };
+      const counts = { X: 0, V: 0, Z: 0, Y: 0, W: 0 };
+      for (const q of list) {
+        const idx = answers[q.id];
+        if (idx === undefined || idx === null) continue;
+        const opt = q.options[idx];
+        if (!opt || !opt.values) continue;
+        for (const ax of q.axes) {
+          sums[ax] += opt.values[ax] || 0;
+          counts[ax] += 1;
+        }
+      }
+      const res = {};
+      for (const ax of SCORING.axes) {
+        res[ax] = counts[ax] > 0 ? sums[ax] / counts[ax] : null;
+      }
+      return res;
+    }
+
+    function buildQuestionStats() {
+      const rng = mulberry32(20261213);
+      const N = SCORING.monteCarloSamples;
+      const accA = { X: [], V: [], Z: [] };
+      const accB = { X: [], V: [], Z: [], Y: [], W: [] };
+
+      for (let i = 0; i < N; i++) {
+        const ansA = {};
+        for (const q of QUESTIONS.partA) {
+          const validLen = q.options[q.options.length - 1].values === null ? q.options.length - 1 : q.options.length;
+          ansA[q.id] = Math.floor(rng() * validLen);
+        }
+        const rawA = computeRawPart(QUESTIONS.partA, ansA);
+        for (const ax of ["X", "V", "Z"]) accA[ax].push(rawA[ax]);
+
+        const ansB = {};
+        for (const q of QUESTIONS.partB) {
+          ansB[q.id] = Math.floor(rng() * q.options.length);
+        }
+        const rawB = computeRawPart(QUESTIONS.partB, ansB);
+        for (const ax of SCORING.axes) accB[ax].push(rawB[ax]);
+      }
+
+      const calc = (arr) => {
+        const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) ** 2, 0) / arr.length) || 1;
+        return { mean, sd };
+      };
+
+      const partA = {}, partB = {};
+      for (const ax of ["X", "V", "Z"]) partA[ax] = calc(accA[ax]);
+      for (const ax of SCORING.axes) partB[ax] = calc(accB[ax]);
+      return { partA, partB };
+    }
+
+    const Q_STATS = buildQuestionStats();
+
+    function standardizeVec(raw, statsObj) {
+      const z = { X: null, V: null, Z: null, Y: null, W: null };
+      for (const ax of Object.keys(statsObj)) {
+        if (raw[ax] !== null && raw[ax] !== undefined) {
+          z[ax] = (raw[ax] - statsObj[ax].mean) / statsObj[ax].sd;
+        }
+      }
+      return z;
+    }
+
+    /* =========================================================================
+       4. SIMILARITY, CONTEXT MODIFIERS & SHAPE RECOMMENDATION
+       ========================================================================= */
+    // Korean particle selection by the final consonant of the last Hangul syllable
+    function hasBatchim(word) {
+      const hangul = String(word).replace(/[^가-힣]/g, "");
+      if (!hangul) return false;
+      return (hangul.charCodeAt(hangul.length - 1) - 0xac00) % 28 !== 0;
+    }
+
+    function particle(word, pair) {
+      const [withBatchim, withoutBatchim] = pair.split("/");
+      return hasBatchim(word) ? withBatchim : withoutBatchim;
+    }
+
+    function countActiveAxes(vec) {
+      if (!vec) return 0;
+      return SCORING.axes.filter((ax) => Number.isFinite(vec[ax])).length;
+    }
+
+    function cosineSim(u, f) {
+      if (!u) return 0;
+      let dot = 0, nu = 0, nf = 0, cnt = 0;
+      for (const ax of SCORING.axes) {
+        if (Number.isFinite(u[ax])) {
+          dot += u[ax] * f[ax];
+          nu += u[ax] * u[ax];
+          nf += f[ax] * f[ax];
+          cnt++;
+        }
+      }
+      if (cnt === 0 || nu === 0 || nf === 0) return 0;
+      return dot / (Math.sqrt(nu) * Math.sqrt(nf));
+    }
+
+    // With only 1-2 axes, cosine similarity collapses to ties (+1/-1 for every design),
+    // so the fit side switches to a distance kernel there. Returns -1..1 like cosine.
+    function kernelSim(u, f) {
+      let d2 = 0, cnt = 0;
+      for (const ax of SCORING.axes) {
+        if (Number.isFinite(u[ax])) {
+          d2 += (u[ax] - f[ax]) ** 2;
+          cnt++;
+        }
+      }
+      if (cnt === 0) return 0;
+      const sig = SCORING.kernelSigma;
+      return 2 * Math.exp(-d2 / (2 * sig * sig * cnt)) - 1;
+    }
+
+    function objSimilarity(uObj, f) {
+      const n = countActiveAxes(uObj);
+      if (n === 0) return 0;
+      return n >= SCORING.minActiveAxes ? cosineSim(uObj, f) : kernelSim(uObj, f);
+    }
+
+    function optionOf(list, qid, answers) {
+      const q = list.find((x) => x.id === qid);
+      const idx = answers ? answers[qid] : undefined;
+      return q && idx !== undefined && idx !== null ? q.options[idx] : null;
+    }
+
+    function getContextFromPartB(ansB) {
+      const b1 = optionOf(QUESTIONS.partB, "B1", ansB);
+      const b2 = optionOf(QUESTIONS.partB, "B2", ansB);
+      const b3 = optionOf(QUESTIONS.partB, "B3", ansB);
+      const b5 = optionOf(QUESTIONS.partB, "B5", ansB);
+      return {
+        mood: b1 ? b1.mood : null,
+        occasion: b2 ? b2.occasion : null,
+        family: b3 ? b3.family || null : null,
+        lifestyle: b5 ? b5.lifestyle : null
+      };
+    }
+
+    function familyNameOf(familyId) {
+      const fam = NAILS.find((f) => f.familyId === familyId);
+      return fam ? fam.familyName : "";
+    }
+
+    function computeModifiers(nail, ctx) {
+      if (!ctx) return 0;
+      let mod = 0;
+      if (ctx.mood && nail.moods.includes(ctx.mood)) mod += SCORING.bonusMood;
+      if (ctx.occasion && nail.occasions.includes(ctx.occasion)) mod += SCORING.bonusOccasion;
+      if (ctx.family && nail.familyId === ctx.family) mod += SCORING.bonusFamily;
+
+      // Practicality / formality filter
+      if (ctx.lifestyle === "busy" && nail.bulky) mod += SCORING.penaltyPractical;
+      if (ctx.occasion === "wedding" && (nail.bulky || nail.kitschy)) mod += SCORING.penaltyPractical;
+      return mod;
+    }
+
+    function currentSeason(date = new Date()) {
+      const m = date.getMonth() + 1;
+      if (m === 12 || m <= 2) return "winter";
+      if (m <= 5) return "spring";
+      if (m <= 8) return "summer";
+      return "autumn";
+    }
+
+    const CURRENT_SEASON = currentSeason();
+    const SEASON_LABEL = { winter: "겨울", spring: "봄", summer: "여름", autumn: "가을" };
+
+    function seasonAdj(nail) {
+      const seasons = nail.seasons || ["all"];
+      if (seasons.includes("all")) return 0;
+      return seasons.includes(CURRENT_SEASON) ? SCORING.seasonBonus : -SCORING.seasonBonus;
+    }
+
+    function seasonText(nail) {
+      const seasons = nail.seasons || ["all"];
+      if (seasons.includes("all")) return "사계절";
+      return seasons.map((x) => SEASON_LABEL[x]).join("·");
+    }
+
+    // Shown as 0-99%: bonuses can push a score past 1, and "100%" would claim a perfect match
+    function toPct(s) { return clamp(Math.round(50 + 50 * s), 0, 99); }
+
+    // Single place that scores a design (ranking and cards use the same numbers)
+    function scoreNail(nail, { uObj = null, uSubj = null, alpha = 0.5, mode = "both", ctx = null } = {}) {
+      const season = seasonAdj(nail);
+      const simObjBase = uObj ? objSimilarity(uObj, nail.zVector) : 0;
+      const mod = uSubj ? computeModifiers(nail, ctx) : 0;
+      const simSubjBase = uSubj ? cosineSim(uSubj, nail.zVector) : 0;
+      const simObj = simObjBase + season;
+      const simSubj = simSubjBase + mod + season;
+      let sCombined;
+      if (mode === "photo_only") sCombined = simObj;
+      else if (mode === "subj_only") sCombined = simSubj;
+      else sCombined = (1 - alpha) * simObjBase + alpha * simSubjBase + (alpha > 0 ? mod : 0) + season;
+      return { simObj, simSubj, sCombined };
+    }
+
+    function rankNails(opts = {}) {
+      const list = CATALOG.items.map((nail) => ({ nail, ...scoreNail(nail, opts) }));
+      return {
+        byObj: [...list].sort((a, b) => b.simObj - a.simObj),
+        bySubj: [...list].sort((a, b) => b.simSubj - a.simSubj),
+        byCombined: [...list].sort((a, b) => b.sCombined - a.sCombined)
+      };
+    }
+
+    // Top 3 with at most one design per technique; optionally the first one from the technique the user picked
+    function pickTop3Diverse(sorted, firstFamily = null) {
+      const picks = [];
+      const used = new Set();
+      if (firstFamily) {
+        const first = sorted.find((e) => e.nail.familyId === firstFamily);
+        if (first) {
+          picks.push(first);
+          used.add(first.nail.familyId);
+        }
+      }
+      for (const e of sorted) {
+        if (picks.length >= 3) break;
+        if (used.has(e.nail.familyId)) continue;
+        picks.push(e);
+        used.add(e.nail.familyId);
+      }
+      return picks;
+    }
+
+    function recommendNailShape(ansA, ansB) {
+      const a5 = optionOf(QUESTIONS.partA, "A5", ansA);
+      const a6 = optionOf(QUESTIONS.partA, "A6", ansA);
+      const b5 = optionOf(QUESTIONS.partB, "B5", ansB);
+      const shapeKey = a5 ? a5.shapeKey : "unknown";
+      const strength = a6 ? a6.strengthKey : "normal";
+      const lifestyle = b5 ? b5.lifestyle : "normal";
+
+      if (lifestyle === "busy" || strength === "weak") {
+        if (shapeKey === "wide" || shapeKey === "knuckle") {
+          return {
+            id: "squoval",
+            name: "스퀘오발 (Squoval)",
+            reason: "타이핑·손 사용이 잦아도 모서리가 잘 깨지지 않으면서, 손톱 바디를 단정하게 잡아줍니다."
+          };
+        }
+        return {
+          id: "round",
+          name: "라운드 (Round)",
+          reason: "짧고 매끈하게 유지하기 가장 편하며, 손톱이 약하거나 손을 많이 쓰는 일상에 잘 맞습니다."
+        };
+      }
+      if (shapeKey === "short") {
+        return { id: "oval", name: "오발 (Oval)", reason: "끝이 부드럽게 좁아지는 타원형 라인이 손가락을 더 길고 여리여리하게 보이게 합니다." };
+      }
+      if (shapeKey === "long") {
+        return { id: "square", name: "스퀘어 (Square)", reason: "길고 가는 손가락의 장점을 살려 세련되고 모던한 손끝 실루엣을 완성합니다." };
+      }
+      if (shapeKey === "knuckle") {
+        return { id: "almond", name: "아몬드 (Almond)", reason: "시선을 손끝으로 부드럽게 모아 마디의 직선미를 우아하게 중화해 줍니다." };
+      }
+      if (shapeKey === "wide") {
+        return { id: "oval", name: "오발 (Oval)", reason: "양옆을 슬림하게 다듬어 넓은 손톱 바디를 날렵하고 균형 있게 연출합니다." };
+      }
+      return {
+        id: "squoval",
+        name: "스퀘오발 (Squoval)",
+        reason:
+          shapeKey === "unknown"
+            ? "손가락 형태를 알려주시면 맞춤 쉐입으로 바꿔 드려요. 그 전까지는 어떤 손에도 무난한 스퀘오발을 기본으로 보여드려요."
+            : "라운드의 편안함과 스퀘어의 깔끔함을 모두 갖춰 어떤 손에도 실패 없는 만능 쉐입입니다."
+      };
+    }
+
+    const NEUTRAL_Z = 0.35;
+
+    function axisDesc(ax, val) {
+      const meta = SCORING.axisMeta[ax];
+      if (Math.abs(val) < NEUTRAL_Z) return meta.midDesc;
+      return val > 0 ? meta.posDesc : meta.negDesc;
+    }
+
+    function getComparisonSentence(userVec, nailZ) {
+      const diffs = [];
+      for (const ax of SCORING.axes) {
+        const u = userVec ? userVec[ax] : null;
+        if (Number.isFinite(u) && Number.isFinite(nailZ[ax])) {
+          diffs.push({ ax, diff: Math.abs(u - nailZ[ax]), u, f: nailZ[ax] });
+        }
+      }
+      if (diffs.length === 0) return "기분·취향 응답을 바탕으로 고른 디자인이에요.";
+
+      if (diffs.length === 1) {
+        const d = diffs[0];
+        const axName = SCORING.axisMeta[d.ax].short;
+        const uD = axisDesc(d.ax, d.u);
+        const fD = axisDesc(d.ax, d.f);
+        return uD === fD
+          ? `<strong>${axName}</strong>${particle(axName, "은/는")} 나도 ${uD}, 이 네일도 ${fD}${particle(fD, "이라/라")} 잘 맞아요.`
+          : `<strong>${axName}</strong>${particle(axName, "은/는")} 나는 ${uD}, 이 네일은 ${fD}${particle(fD, "이라/라")} 결이 조금 달라요.`;
+      }
+
+      diffs.sort((a, b) => a.diff - b.diff);
+      // "Most similar" only counts axes where both land on the same side
+      const maxSimilar = diffs.length >= 3 ? 2 : 1;
+      const similar = diffs.filter((d) => axisDesc(d.ax, d.u) === axisDesc(d.ax, d.f)).slice(0, maxSimilar);
+      const used = new Set(similar.map((d) => d.ax));
+      const far = [...diffs].reverse().find((d) => !used.has(d.ax));
+
+      let first;
+      if (similar.length === 2) {
+        const s1 = axisDesc(similar[0].ax, similar[0].f);
+        const s2 = axisDesc(similar[1].ax, similar[1].f);
+        first = `나와 가장 닮은 점은 <strong>${s1}</strong>${particle(s1, "과/와")} <strong>${s2}</strong>${particle(s2, "이에요/예요")}.`;
+      } else if (similar.length === 1) {
+        const s1 = axisDesc(similar[0].ax, similar[0].f);
+        first = `나와 가장 닮은 점은 <strong>${s1}</strong>${particle(s1, "이에요/예요")}.`;
+      } else {
+        first = "축마다 방향은 조금씩 다르지만, 전체 균형이 가장 잘 맞는 디자인이에요.";
+      }
+
+      let second = "";
+      if (far) {
+        const axName = SCORING.axisMeta[far.ax].short;
+        const uD = axisDesc(far.ax, far.u);
+        const fD = axisDesc(far.ax, far.f);
+        const uN = Math.abs(far.u) < NEUTRAL_Z;
+        const fN = Math.abs(far.f) < NEUTRAL_Z;
+        if (uN && fN) {
+          second = `<strong>${axName}</strong>${particle(axName, "은/는")} 둘 다 중간이라 큰 차이가 없어요.`;
+        } else if (!uN && !fN && Math.sign(far.u) === Math.sign(far.f)) {
+          second = `<strong>${axName}</strong>${particle(axName, "은/는")} 둘 다 ${fD} 쪽이지만, 네일이 ${Math.abs(far.f) > Math.abs(far.u) ? "더 뚜렷해요" : "더 은은해요"}.`;
+        } else if (!uN && !fN) {
+          second = `<strong>${axName}</strong>${particle(axName, "은/는")} 나는 ${uD}, 네일은 ${fD}${particle(fD, "이라/라")} 서로 대비를 이뤄요.`;
+        } else {
+          second = `<strong>${axName}</strong>${particle(axName, "은/는")} 나는 ${uD}, 네일은 ${fD}${particle(fD, "이라/라")} 결이 조금 달라요.`;
+        }
+      }
+      return `${first} ${second}`.trim();
+    }
+
+    /* =========================================================================
+       5. STATE & HAND PHOTO COLORIMETRY ENGINE
+       ========================================================================= */
+    const state = {
+      activeTab: "photo",
+      consentChecked: false,
+      pickMode: "skin", // "skin" | "wb"
+      skinPoint: null, // set only when the user taps the photo
+      wbPoint: null,
+      photoImage: null,
+      handInfo: null, // cached hand detection for the current image: { status, center, radius, count }
+      photoAnalysis: null,
+      partAAnswers: {},
+      partBAnswers: {},
+      alpha: SCORING.defaultAlpha,
+      cardVariantOverrides: {}
+    };
+
+    // hostId -> function that re-renders only the cards of that result section
+    const resultRenderers = {};
+
+    function showInlineAlert(msg) {
+      const el = document.getElementById("inline-alert");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("네일샵 주문 멘트가 복사되었습니다!");
+      } catch (e) {
+        showToast("복사에 실패했습니다. 문구를 직접 드래그해 복사해 주세요.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("네일샵 주문 멘트가 복사되었습니다!"),
+          () => copyTextFallback(text)
+        );
+      } else {
+        copyTextFallback(text);
+      }
+    }
+
+    function wipePhotoData(msg = "") {
+      if (state.photoImage) {
+        state.photoImage.src = "";
+        state.photoImage = null;
+      }
+      state.photoAnalysis = null;
+      state.handInfo = null;
+      state.skinPoint = null;
+      state.wbPoint = null;
+      state.pickMode = "skin";
+      state.cardVariantOverrides = {};
+
+      // Clear canvas pixels too (hiding the panel alone would keep the photo in memory)
+      const canvas = document.getElementById("photo-preview-canvas");
+      if (canvas) {
+        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      const sw = document.getElementById("photo-swatches");
+      if (sw) sw.innerHTML = "";
+      const pw = document.getElementById("photo-warnings");
+      if (pw) pw.innerHTML = "";
+
+      const fileInput = document.getElementById("photo-file-input");
+      if (fileInput) fileInput.value = "";
+      const ws = document.getElementById("photo-workspace");
+      if (ws) ws.classList.add("hidden");
+      const st = document.getElementById("photo-status-msg");
+      if (st) {
+        st.textContent = msg;
+        st.className = msg ? "notice-box info" : "hidden";
+      }
+      document.getElementById("result-section-1").classList.add("hidden");
+      document.getElementById("result-section-3").classList.add("hidden");
+      document.getElementById("supplement-parta-3").classList.add("hidden");
+    }
+
+    function median(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+
+    function samplePatchLab(imgData, cx, cy, rPx) {
+      const { width, height, data } = imgData;
+      const samples = [];
+      const x0 = Math.max(0, Math.floor(cx - rPx));
+      const x1 = Math.min(width - 1, Math.ceil(cx + rPx));
+      const y0 = Math.max(0, Math.floor(cy - rPx));
+      const y1 = Math.min(height - 1, Math.ceil(cy + rPx));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (Math.hypot(x - cx, y - cy) <= rPx) {
+            const i = (y * width + x) * 4;
+            // RGB kept under r8/g8/b8 so the Lab b* value is not overwritten by the blue channel
+            samples.push({ ...rgbToLab(data[i], data[i + 1], data[i + 2]), r8: data[i], g8: data[i + 1], b8: data[i + 2] });
+          }
+        }
+      }
+      if (!samples.length) return null;
+      samples.sort((a, b) => a.L - b.L);
+      const cut = Math.floor(samples.length * 0.1);
+      const trim = samples.slice(cut, Math.max(cut + 1, samples.length - cut));
+      const L = median(trim.map((p) => p.L));
+      const a = median(trim.map((p) => p.a));
+      const b = median(trim.map((p) => p.b));
+      const C = Math.hypot(a, b);
+      const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+      const rM = Math.round(median(trim.map((p) => p.r8)));
+      const gM = Math.round(median(trim.map((p) => p.g8)));
+      const bM = Math.round(median(trim.map((p) => p.b8)));
+      const hex = `#${[rM, gM, bM].map((v) => clamp(v, 0, 255).toString(16).padStart(2, "0")).join("")}`;
+      const spread = trim[trim.length - 1].L - trim[0].L;
+      return { L, a, b, C, h, hex, spread };
+    }
+
+    function applyWhiteBalance(ctx, w, h, wbPoint) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const toSrgb = (lin) => {
+        const c = clamp(lin, 0, 1);
+        return Math.round((c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255);
+      };
+
+      if (wbPoint) {
+        let rS = 0, gS = 0, bS = 0, cnt = 0;
+        for (let dy = -4; dy <= 4; dy++) {
+          for (let dx = -4; dx <= 4; dx++) {
+            const px = clamp(Math.round(wbPoint.x + dx), 0, w - 1);
+            const py = clamp(Math.round(wbPoint.y + dy), 0, h - 1);
+            const idx = (py * w + px) * 4;
+            rS += srgbToLinear(d[idx]);
+            gS += srgbToLinear(d[idx + 1]);
+            bS += srgbToLinear(d[idx + 2]);
+            cnt++;
+          }
+        }
+        const rw = Math.max(0.05, rS / cnt), gw = Math.max(0.05, gS / cnt), bw = Math.max(0.05, bS / cnt);
+        const yw = 0.2126 * rw + 0.7152 * gw + 0.0722 * bw;
+        const gR = clamp(yw / rw, 0.5, 2.0), gG = clamp(yw / gw, 0.5, 2.0), gB = clamp(yw / bw, 0.5, 2.0);
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = toSrgb(srgbToLinear(d[i]) * gR);
+          d[i + 1] = toSrgb(srgbToLinear(d[i + 1]) * gG);
+          d[i + 2] = toSrgb(srgbToLinear(d[i + 2]) * gB);
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return { method: "흰 종이 기준 보정 적용", castBias: 0.02, highBias: false };
+      }
+
+      // Estimate only. No automatic gray-world correction: hand photos are often taken on desks or
+      // bedding, and a colored background would otherwise shift the skin hue (and the warm/cool call).
+      let rA = 0, gA = 0, bA = 0;
+      const tot = w * h;
+      for (let i = 0; i < d.length; i += 4) {
+        rA += srgbToLinear(d[i]);
+        gA += srgbToLinear(d[i + 1]);
+        bA += srgbToLinear(d[i + 2]);
+      }
+      rA /= tot; gA /= tot; bA /= tot;
+      const lum = Math.max(0.05, (rA + gA + bA) / 3);
+      const castBias = Math.hypot((rA - gA) / lum, (bA - gA) / lum);
+      return { method: "자동 보정 없음 · 조명 색편향 추정만 수행", castBias, highBias: castBias > CALIBRATION.grayWorldWarnThreshold };
+    }
+
+    let handLandmarkerInstance = null;
+    let handLandmarkerLoading = null;
+
+    async function getHandLandmarker() {
+      if (handLandmarkerInstance) return handLandmarkerInstance;
+      if (handLandmarkerLoading) return handLandmarkerLoading;
+      handLandmarkerLoading = (async () => {
+        const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+        const fileset = await vision.FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        const makeOptions = (delegate) => ({
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate
+          },
+          runningMode: "IMAGE",
+          numHands: 2
+        });
+        try {
+          handLandmarkerInstance = await vision.HandLandmarker.createFromOptions(fileset, makeOptions("GPU"));
+        } catch (gpuErr) {
+          handLandmarkerInstance = await vision.HandLandmarker.createFromOptions(fileset, makeOptions("CPU"));
+        }
+        return handLandmarkerInstance;
+      })();
+      handLandmarkerLoading.catch(() => {
+        handLandmarkerLoading = null; // allow a retry later (e.g. after going back online)
+      });
+      return handLandmarkerLoading;
+    }
+
+    // Back-of-hand centre: between the wrist (0) and the knuckle row (5, 9, 13, 17)
+    function locateBackOfHand(landmarks, w, h) {
+      const P = (i) => ({ x: landmarks[i].x * w, y: landmarks[i].y * h });
+      const wrist = P(0);
+      const knuckles = [5, 9, 13, 17].map(P);
+      const kx = knuckles.reduce((acc, p) => acc + p.x, 0) / knuckles.length;
+      const ky = knuckles.reduce((acc, p) => acc + p.y, 0) / knuckles.length;
+      const center = { x: 0.45 * wrist.x + 0.55 * kx, y: 0.45 * wrist.y + 0.55 * ky };
+      const span = Math.hypot(P(9).x - wrist.x, P(9).y - wrist.y);
+      const xs = landmarks.map((p) => p.x * w);
+      const ys = landmarks.map((p) => p.y * h);
+      const area = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+      return { center, radius: Math.max(6, Math.round(span * 0.16)), area };
+    }
+
+    async function detectHand(canvas, w, h) {
+      try {
+        const landmarker = await getHandLandmarker();
+        const res = landmarker.detect(canvas);
+        const hands = (res.landmarks || []).map((lm) => locateBackOfHand(lm, w, h));
+        if (!hands.length) return { status: "none" };
+        hands.sort((a, b) => b.area - a.area);
+        return { status: "found", ...hands[0], count: hands.length };
+      } catch (err) {
+        return { status: "error" };
+      }
+    }
+
+    function isSkinLike(p) {
+      const B = CALIBRATION.skinBounds;
+      return (
+        p.L >= B.L[0] && p.L <= B.L[1] &&
+        p.a >= B.a[0] && p.a <= B.a[1] &&
+        p.b >= B.b[0] && p.b <= B.b[1] &&
+        p.h >= B.h[0] && p.h <= B.h[1]
+      );
+    }
+
+    let analysisSeq = 0;
+
+    async function analyzeHandPhoto() {
+      if (!state.photoImage) return;
+      const seq = ++analysisSeq;
+      const img = state.photoImage;
+      const maxDim = 560;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * scale);
+      const h = Math.round(img.naturalHeight * scale);
+
+      const canvas = document.getElementById("photo-preview-canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const c2d = canvas.getContext("2d", { willReadFrequently: true });
+      c2d.drawImage(img, 0, 0, w, h);
+      const st = document.getElementById("photo-status-msg");
+
+      // 1) Find the hand once per image
+      if (!state.handInfo) {
+        st.textContent = "사진에서 손 위치를 찾는 중입니다...";
+        st.className = "notice-box info";
+        const info = await detectHand(canvas, w, h);
+        if (seq !== analysisSeq || !state.photoImage) return; // a newer analysis or a wipe happened meanwhile
+        state.handInfo = info;
+      }
+
+      // 2) Lighting
+      const wbInfo = applyWhiteBalance(c2d, w, h, state.wbPoint);
+      const imgData = c2d.getImageData(0, 0, w, h);
+
+      // 3) Where to measure: the user's tap wins; otherwise the detected back of the hand
+      const found = state.handInfo.status === "found";
+      let point = state.skinPoint;
+      let source = "manual";
+      let patchR = found ? state.handInfo.radius : Math.max(8, Math.round(Math.min(w, h) * 0.04));
+      if (!point && found) {
+        point = state.handInfo.center;
+        source = "auto";
+      }
+
+      if (!point) {
+        state.photoAnalysis = null;
+        st.textContent =
+          state.handInfo.status === "error"
+            ? "손 인식 모델을 불러오지 못했어요(네트워크 확인 필요). '손등 피부 찍기'로 사진 속 손등을 직접 눌러 주세요."
+            : "사진에서 손을 찾지 못했어요. 손등이 잘 보이는 사진으로 다시 올리거나, 사진 속 손등을 직접 눌러 주세요.";
+        st.className = "notice-box warn";
+        document.getElementById("photo-swatches").innerHTML = "";
+        document.getElementById("photo-warnings").innerHTML = "";
+        updateSupplementForSection3();
+        renderSection1Results();
+        document.getElementById("result-section-3").classList.add("hidden");
+        return;
+      }
+
+      const skin = samplePatchLab(imgData, point.x, point.y, patchR);
+      if (!skin) return;
+
+      c2d.strokeStyle = "#3A4F41";
+      c2d.lineWidth = 2.5;
+      c2d.beginPath();
+      c2d.arc(point.x, point.y, patchR, 0, Math.PI * 2);
+      c2d.stroke();
+      if (state.wbPoint) {
+        c2d.strokeStyle = "#B85D6E";
+        c2d.beginPath();
+        c2d.arc(state.wbPoint.x, state.wbPoint.y, 8, 0, Math.PI * 2);
+        c2d.stroke();
+      }
+
+      // 4) Undertone only. Skin lightness/chroma are deliberately NOT used: matching nail lightness to
+      //    skin lightness would steer darker skin toward dark nails only.
+      const skinLike = isSkinLike(skin);
+      const zX = (skin.h - CALIBRATION.hSkinCenter) / CALIBRATION.hSkinScale;
+      const varFactor = clamp(1 - skin.spread / 36, 0.4, 1.0);
+      const biasPenalty = wbInfo.highBias ? 0.34 : clamp(wbInfo.castBias * 1.1, 0, 0.2);
+      let confX = clamp(0.9 * varFactor - biasPenalty, 0.15, 0.98);
+      if (source === "manual" && !found) confX *= 0.85;
+      if (!skinLike) confX = Math.min(confX, 0.3);
+
+      const warnings = [];
+      if (wbInfo.highBias) {
+        warnings.push("조명 색편향이 크게 감지되었어요. '흰 종이 보정 찍기'로 사진 속 흰 종이를 눌러 보정하면 정확도가 높아져요.");
+      }
+      if (!skinLike) {
+        warnings.push("측정 지점의 색이 일반적인 피부색 범위를 벗어났어요. '손등 피부 찍기'로 손등을 직접 눌러 주세요.");
+      }
+      if (found && state.handInfo.count > 1 && source === "auto") {
+        warnings.push("손이 2개 보여서 더 크게 나온 손을 기준으로 측정했어요.");
+      }
+      if (!found) {
+        warnings.push("손 위치를 자동으로 찾지 못해 직접 누른 지점으로 측정했어요.");
+      }
+
+      const thr = CALIBRATION.minConfidenceThreshold;
+      state.photoAnalysis = {
+        rawPhotoZ: { X: zX, V: null, Z: null, Y: null, W: null },
+        section1UObj: { X: confX >= thr ? zX : null, V: null, Z: null, Y: null, W: null },
+        confidences: { X: confX },
+        skinHex: skin.hex,
+        lab: skin,
+        wbInfo,
+        source,
+        warnings,
+        profileLabels: { X: zX > 0.35 ? "웜 언더톤" : zX < -0.35 ? "쿨 언더톤" : "뉴트럴 언더톤" }
+      };
+
+      st.textContent = `손등 피부 분석 완료 (${source === "auto" ? "손 위치 자동 인식" : "직접 지정한 지점"} · ${wbInfo.method})`;
+      st.className = "notice-box info";
+      renderPhotoDiagnostics();
+      updateSupplementForSection3();
+
+      if (state.activeTab === "photo") {
+        renderSection1Results();
+      } else if (state.activeTab === "both") {
+        const host3 = document.getElementById("result-section-3");
+        if (!host3.classList.contains("hidden")) renderSection3Results({ silent: true });
+      }
+    }
+
+    function renderPhotoDiagnostics() {
+      const pa = state.photoAnalysis;
+      if (!pa) return;
+      document.getElementById("photo-swatches").innerHTML = `
+        <span class="mini-swatch"><span class="color-dot" style="background:${pa.skinHex};"></span>손등 피부 (${pa.skinHex.toUpperCase()})</span>
+        <span class="mini-swatch">색상각 h ${pa.lab.h.toFixed(0)}° · L* ${pa.lab.L.toFixed(0)} · C* ${pa.lab.C.toFixed(0)}</span>
+      `;
+      document.getElementById("photo-warnings").innerHTML = pa.warnings
+        .map((m) => `<div class="notice-box warn" style="margin:6px 0;">${m}</div>`)
+        .join("");
+    }
+
+    // Section 3: undertone from the photo (or A1/A2 when the photo is unsure) + brightness/clarity from A3/A4
+    function getBlendedSection3UObj() {
+      if (!state.photoAnalysis) return null;
+      const { rawPhotoZ, confidences } = state.photoAnalysis;
+      const selfZ = standardizeVec(computeRawPart(QUESTIONS.partA, state.partAAnswers), Q_STATS.partA);
+      const out = { X: null, V: selfZ.V, Z: selfZ.Z, Y: null, W: null };
+      const c = confidences.X;
+      if (c >= CALIBRATION.minConfidenceThreshold) out.X = rawPhotoZ.X;
+      else if (Number.isFinite(selfZ.X)) out.X = c * rawPhotoZ.X + (1 - c) * selfZ.X;
+      else out.X = null; // unsure photo and no self-report: leave undertone out
+      return out;
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE SVG NAIL ART PREVIEW & DIVERGING BAR CHART
+       ========================================================================= */
+    function getNailPathForShape(shapeId, w = 36, h = 58) {
+      // Base cuticle at bottom (y=h), tip at top (y=0)
+      if (shapeId === "square") {
+        return `M 2,${h - 14} Q 2,${h} ${w / 2},${h} Q ${w - 2},${h} ${w - 2},${h - 14} L ${w - 2},5 Q ${w - 2},2 ${w - 5},2 L 5,2 Q 2,2 2,5 Z`;
+      }
+      if (shapeId === "squoval") {
+        return `M 2,${h - 14} Q 2,${h} ${w / 2},${h} Q ${w - 2},${h} ${w - 2},${h - 14} L ${w - 2},10 Q ${w - 2},2 ${w - 10},2 L 10,2 Q 2,2 2,10 Z`;
+      }
+      if (shapeId === "oval") {
+        return `M 2,${h - 14} Q 2,${h} ${w / 2},${h} Q ${w - 2},${h} ${w - 2},${h - 14} L ${w - 2},20 Q ${w - 2},1 ${w / 2},1 Q 2,1 2,20 Z`;
+      }
+      if (shapeId === "almond") {
+        return `M 2,${h - 14} Q 2,${h} ${w / 2},${h} Q ${w - 2},${h} ${w - 2},${h - 14} C ${w - 2},26 ${w - 7},8 ${w / 2},1 C 7,8 2,26 2,${h - 14} Z`;
+      }
+      // round (default, slightly shorter)
+      return `M 2,${h - 14} Q 2,${h} ${w / 2},${h} Q ${w - 2},${h} ${w - 2},${h - 14} L ${w - 2},22 Q ${w - 2},6 ${w / 2},6 Q 2,6 2,22 Z`;
+    }
+
+    function renderNailPreviewSVG(nail, shapeId, skinTint) {
+      const uid = `n_${nail.id}_${shapeId}_${Math.random().toString(36).slice(2, 6)}`;
+      const nailPath = getNailPathForShape(shapeId, 38, 60);
+      const bgSkin = skinTint || "#F2DFD3";
+      const isMatte = nail.id === "cls_sage_matte";
+      const isFrench = nail.id === "cls_french" || nail.id === "cheek_peach_french";
+      const isColorTip = nail.id === "mag_velvet_french";
+      const isCheek = nail.effectType === "cheek";
+      const isMagnetic = nail.effectType === "magnetic";
+      const isChrome = nail.effectType === "chrome" && nail.id !== "chr_waterdrop";
+      const isWaterdrop = nail.id === "chr_waterdrop";
+      const isSyrup = nail.effectType === "syrup";
+
+      const fingers = [
+        { x: 26, y: 38, rot: -5, sc: 0.92 },
+        { x: 78, y: 24, rot: -2, sc: 1.0 },
+        { x: 132, y: 22, rot: 2, sc: 0.98 },
+        { x: 184, y: 36, rot: 5, sc: 0.9 }
+      ];
+
+      let defs = `
+        <linearGradient id="${uid}_base" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${isFrench || isColorTip ? "#F9EAE6" : nail.hex}" stop-opacity="${isSyrup ? "0.78" : "1"}" />
+          <stop offset="100%" stop-color="${isFrench || isColorTip ? "#F3DDD7" : nail.hex}" stop-opacity="${isSyrup ? "0.94" : "1"}" />
+        </linearGradient>
+        <linearGradient id="${uid}_cat" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+          <stop offset="44%" stop-color="#FFFFFF" stop-opacity="0.72" />
+          <stop offset="56%" stop-color="#FFFFFF" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+        </linearGradient>
+        <radialGradient id="${uid}_aura" cx="50%" cy="52%" r="46%">
+          <stop offset="0%" stop-color="${nail.hex}" stop-opacity="0.95" />
+          <stop offset="65%" stop-color="${nail.hex}" stop-opacity="0.4" />
+          <stop offset="100%" stop-color="#FAF0EC" stop-opacity="0.15" />
+        </radialGradient>
+        <linearGradient id="${uid}_chrome" x1="0" y1="0" x2="1" y2="0.8">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+          <stop offset="45%" stop-color="${nail.hex}" stop-opacity="0.1" />
+          <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.12" />
+        </linearGradient>
+        <clipPath id="${uid}_clip"><path d="${nailPath}" /></clipPath>
+      `;
+
+      const renderArtOverlay = (idx) => {
+        let art = "";
+        if (isColorTip) {
+          // Velvet shimmer only on the coloured tip, so the chocolate tip keeps its colour
+          art += `<path d="M 0,16 Q 19,23 38,16 L 38,0 L 0,0 Z" fill="${nail.hex}" />`;
+          art += `<path d="M 0,16 Q 19,23 38,16 L 38,0 L 0,0 Z" fill="url(#${uid}_cat)" opacity="0.35" />`;
+        }
+        if (isCheek) {
+          art += `<rect x="0" y="0" width="38" height="60" fill="#FAF1EE" />`;
+          art += `<rect x="0" y="0" width="38" height="60" fill="url(#${uid}_aura)" />`;
+        }
+        if (isMagnetic && !isColorTip) {
+          art += `<rect x="-6" y="-6" width="50" height="72" fill="url(#${uid}_cat)" transform="rotate(-18 19 30)" />`;
+          art += `<circle cx="14" cy="24" r="1.1" fill="#FFF" opacity="0.85" /><circle cx="24" cy="34" r="0.9" fill="#FFF" opacity="0.75" />`;
+        }
+        if (isChrome) {
+          art += `<rect x="0" y="0" width="38" height="60" fill="url(#${uid}_chrome)" />`;
+        }
+        if (isFrench) {
+          art += `<path d="M 0,10 Q 19,17 38,10 L 38,0 L 0,0 Z" fill="#FFFFFF" opacity="0.95" />`;
+        }
+        if (isWaterdrop && (idx === 1 || idx === 2)) {
+          art += `
+            <ellipse cx="16" cy="24" rx="5.5" ry="7" fill="#FFFFFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-width="1" />
+            <circle cx="14.5" cy="21" r="1.5" fill="#FFFFFF" />
+            <ellipse cx="25" cy="39" rx="3.8" ry="4.5" fill="#FFFFFF" fill-opacity="0.42" stroke="#FFFFFF" stroke-width="0.9" />
+          `;
+        }
+        if (nail.id === "stk_ballet" && (idx === 1 || idx === 2)) {
+          art += `
+            <g transform="translate(19,32)" stroke="#A7B0B9" stroke-width="1.5" fill="none">
+              <path d="M -7,-3 C -3,-7 0,-2 0,0 C 0,-2 3,-7 7,-3 C 7,1 2,2 0,0 C -2,2 -7,1 -7,-3 Z" fill="#E6ECF2" />
+              <path d="M 0,0 L -4,8 M 0,0 L 4,8" />
+            </g>
+          `;
+        }
+        if (nail.id === "stk_kitsch" && (idx === 1 || idx === 2)) {
+          art += `
+            <circle cx="15" cy="36" r="4" fill="#D93848" />
+            <circle cx="23" cy="38" r="4" fill="#D93848" />
+            <path d="M 15,32 Q 19,22 23,34" stroke="#3A7D44" stroke-width="1.5" fill="none" />
+          `;
+        }
+        if (nail.id === "stk_minimal_gold" && (idx === 1 || idx === 2)) {
+          art += `
+            <path d="M 19,20 L 20.5,25.5 L 26,27 L 20.5,28.5 L 19,34 L 17.5,28.5 L 12,27 L 17.5,25.5 Z" fill="#C69C53" />
+            <line x1="19" y1="38" x2="19" y2="50" stroke="#C69C53" stroke-width="1" opacity="0.8" />
+          `;
+        }
+        if (nail.id === "stk_cubic_dot") {
+          art += `<circle cx="19" cy="48" r="2.6" fill="#FFFFFF" stroke="#8A99AD" stroke-width="0.8" />`;
+        }
+        if (!isMatte) {
+          art += `<path d="M 8,14 Q 10,30 9,46" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.52" fill="none" />`;
+        }
+        return art;
+      };
+
+      const fingersSvg = fingers
+        .map(
+          (f, idx) => `
+          <g transform="translate(${f.x}, ${f.y}) rotate(${f.rot}) scale(${f.sc})">
+            <rect x="-4" y="28" width="46" height="86" rx="22" fill="${bgSkin}" stroke="rgba(0,0,0,0.08)" stroke-width="1" />
+            <g clip-path="url(#${uid}_clip)">
+              <path d="${nailPath}" fill="url(#${uid}_base)" />
+              ${renderArtOverlay(idx)}
+            </g>
+            <path d="${nailPath}" fill="none" stroke="rgba(0,0,0,0.14)" stroke-width="1" />
+          </g>
+        `
+        )
+        .join("");
+
+      return `
+        <svg viewBox="0 0 250 132" width="100%" role="img" aria-label="${nail.name} 네일 아트 프리뷰">
+          <defs>${defs}</defs>
+          <rect x="0" y="0" width="250" height="132" fill="#F8F4F0" />
+          ${fingersSvg}
+        </svg>
+      `;
+    }
+
+    function renderDivergingChartSVG(userVec, nailZ, label) {
+      const width = 460, rowH = 36, topPad = 24;
+      const height = topPad + SCORING.axes.length * rowH + 14;
+      const cx = 242, half = 132;
+      let rows = "";
+      SCORING.axes.forEach((ax, idx) => {
+        const y = topPad + idx * rowH;
+        const m = SCORING.axisMeta[ax];
+        const fS = clamp(nailZ[ax] * 3, -10, 10);
+        const hasU = userVec && userVec[ax] !== null && userVec[ax] !== undefined;
+        const uS = hasU ? clamp(userVec[ax] * 3, -10, 10) : 0;
+        const fW = (Math.abs(fS) / 10) * half, fX = fS >= 0 ? cx : cx - fW;
+        const uW = (Math.abs(uS) / 10) * half, uX = uS >= 0 ? cx : cx - uW;
+
+        rows += `
+          <g transform="translate(0,${y})">
+            <text x="4" y="13" font-size="11" font-weight="700" fill="#232624">${m.name}</text>
+            <text x="104" y="13" font-size="9.5" text-anchor="end" fill="#5B615D">${m.neg}</text>
+            <line x1="${cx - half}" y1="9" x2="${cx + half}" y2="9" stroke="#E5DFD8" stroke-width="9" stroke-linecap="round" />
+            ${
+              hasU
+                ? `<rect x="${uX}" y="2" width="${Math.max(2, uW)}" height="6" rx="3" fill="#3A4F41" />`
+                : `<text x="${cx}" y="6" font-size="8.5" text-anchor="middle" fill="#7A4F01">미측정</text>`
+            }
+            <rect x="${fX}" y="10" width="${Math.max(2, fW)}" height="6" rx="3" fill="#B85D6E" />
+            <text x="${cx + half + 6}" y="13" font-size="9.5" text-anchor="start" fill="#5B615D">${m.pos}</text>
+          </g>
+        `;
+      });
+      return `
+        <div style="margin:12px 0 6px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.79rem; color:#5B615D; margin-bottom:4px;">
+            <span>5축 매칭 비교 (${label})</span>
+            <span><strong style="color:#3A4F41;">■ 나</strong> &nbsp;<strong style="color:#B85D6E;">■ 네일</strong></span>
+          </div>
+          <svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="5축 비교 차트" style="background:#FAF8F6; border:1px solid #E5DFD8; border-radius:10px;">
+            <line x1="${cx}" y1="14" x2="${cx}" y2="${height - 8}" stroke="#A0A6A2" stroke-dasharray="3,3" stroke-width="1" />
+            <text x="${cx}" y="11" font-size="9" text-anchor="middle" fill="#5B615D">0 (중립)</text>
+            ${rows}
+          </svg>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. UI RENDERERS
+       ========================================================================= */
+    function renderPhotoModuleHTML() {
+      return `
+        <div id="photo-module-card" class="panel">
+          <h2>손등 사진 기반 언더톤 분석</h2>
+          <p class="muted">사진에서 손을 자동으로 찾아 손등 피부색으로 <strong>언더톤(웜/쿨)</strong>만 판단해요. 피부 밝기는 추천에 쓰지 않아요. 자동 인식이 어긋나면 사진 속 손등을 직접 눌러 주세요.</p>
+
+          <div class="guide-grid">
+            <div class="guide-item"><strong>1. 자연광 환경</strong>노란 실내등보다 창가 자연광이 정확합니다.</div>
+            <div class="guide-item"><strong>2. 손등이 보이게</strong>손바닥이 아니라 손등이 화면에 크게 나오게 찍어주세요.</div>
+            <div class="guide-item"><strong>3. 필터 끄기</strong>뷰티 필터·색감 보정은 끄고 촬영해 주세요.</div>
+            <div class="guide-item"><strong>4. 흰 종이 활용</strong>흰 종이를 옆에 두면 조명 보정이 가능합니다.</div>
+          </div>
+
+          <label class="consent-label">
+            <input type="checkbox" id="photo-consent-checkbox" ${state.consentChecked ? "checked" : ""} />
+            <span>본인 손 사진만 사용하며, 서버 전송·저장 없이 브라우저 메모리에서 분석 후 즉시 폐기됨에 동의합니다. (필수)</span>
+          </label>
+
+          <div id="photo-upload-zone" class="upload-zone ${state.consentChecked ? "ready" : ""}">
+            <p style="margin:0 0 10px; font-weight:600;">손등 사진 선택 (JPG, PNG, WebP)</p>
+            <input type="file" id="photo-file-input" accept="image/*" class="hidden" ${state.consentChecked ? "" : "disabled"} />
+            <button type="button" class="btn btn-primary" id="btn-trigger-upload" ${state.consentChecked ? "" : "disabled"}>
+              손 사진 불러오기
+            </button>
+          </div>
+
+          <div id="photo-status-msg" class="hidden" style="margin-top:12px;" aria-live="polite"></div>
+
+          <div id="photo-workspace" class="photo-workspace hidden">
+            <div class="canvas-wrap">
+              <canvas id="photo-preview-canvas"></canvas>
+            </div>
+            <div>
+              <h3>측정한 손등 색 &amp; 보정 도구</h3>
+              <p class="muted" style="margin:0 0 8px;">
+                초록 원이 측정 위치예요. <strong>손등 피부 찍기</strong>로 위치를 바꾸거나, <strong>흰 종이 보정 찍기</strong>로 조명을 보정할 수 있어요.
+              </p>
+              <div id="photo-swatches" class="swatch-row"></div>
+              <div id="photo-warnings"></div>
+              <div class="action-row">
+                <button type="button" class="btn btn-sm active-mode" id="btn-mode-skin">손등 피부 찍기</button>
+                <button type="button" class="btn btn-sm" id="btn-mode-wb">흰 종이 보정 찍기</button>
+                <button type="button" class="btn btn-sm" id="btn-reset-wb">보정 초기화</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-delete-photo">사진 삭제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestionsHTML(containerId, list, store, groupName) {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      host.innerHTML = list
+        .map((q) => {
+          const pills = q.shapeOnly
+            ? `<span class="axis-pill">맞춤 쉐입</span>`
+            : q.axes.map((a) => `<span class="axis-pill">${SCORING.axisMeta[a].name}</span>`).join("");
+          const opts = q.options
+            .map(
+              (o, i) => `
+              <button type="button" class="opt-btn" role="radio" aria-checked="${store[q.id] === i}"
+                data-q-group="${groupName}" data-q-id="${q.id}" data-opt-idx="${i}">
+                ${o.label}
+              </button>
+            `
+            )
+            .join("");
+          return `
+            <div class="question-block" role="radiogroup" aria-label="${q.label}">
+              <div class="q-title"><span>${q.label}</span> ${pills}</div>
+              <div class="options-grid ${q.options.length >= 4 ? "two-col" : ""}">${opts}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderSingleNailCard({ cardKey, roleTitle, entry, scoreType, userVecForChart, isDup, uObj, uSubj, alpha, ctx, shapeInfo, isPrimary = false }) {
+      const overrideId = state.cardVariantOverrides[cardKey];
+      const activeNail = (overrideId && CATALOG.items.find((n) => n.id === overrideId)) || entry.nail;
+
+      const sc = scoreNail(activeNail, { uObj, uSubj, alpha, mode: "both", ctx });
+      const score = scoreType === "obj" ? sc.simObj : scoreType === "subj" ? sc.simSubj : sc.sCombined;
+      const pct = toPct(score);
+
+      const familyVariants = CATALOG.items.filter((n) => n.familyId === activeNail.familyId);
+      const tabsHtml =
+        familyVariants.length > 1
+          ? `
+          <div class="variant-tabs" role="tablist" aria-label="${activeNail.familyName} 다른 색상 보기">
+            ${familyVariants
+              .map(
+                (v) => `
+              <button type="button" class="variant-tab" role="tab" aria-selected="${v.id === activeNail.id}"
+                data-card-key="${cardKey}" data-variant-id="${v.id}">
+                <span class="color-dot" style="background:${v.hex};"></span>
+                ${v.name}
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        `
+          : "";
+
+      const skinTint = state.photoAnalysis ? state.photoAnalysis.skinHex : "#F2DFD3";
+      const orderScript = `${shapeInfo.name.split(" ")[0]} 쉐입으로 다듬어 주시고, ${activeNail.salonOrder}`;
+      const inSeasonNow = (activeNail.seasons || ["all"]).includes(CURRENT_SEASON);
+
+      return `
+        <article class="nail-card" ${isPrimary ? 'data-primary="true"' : ""}>
+          <div class="nail-card-top">
+            <div>
+              <span class="role-badge">${roleTitle}</span>
+              ${isDup ? `<span class="dup-badge">손 톤과 오늘 기분이 같은 네일을 가리켜요</span>` : ""}
+              <div class="nail-title-row">
+                <span class="nail-swatch-lg" style="background:${activeNail.hex};"></span>
+                <div>
+                  <h3 class="nail-name serif">${activeNail.name}</h3>
+                  <div class="muted" style="font-size:0.82rem;">${activeNail.familyName} · ${activeNail.hex.toUpperCase()}</div>
+                </div>
+              </div>
+            </div>
+            <div class="match-score-box">
+              <div class="pct">${pct}%</div>
+              <div class="cap">매칭률</div>
+            </div>
+          </div>
+
+          ${tabsHtml}
+
+          <div class="visual-stage">
+            <div class="nail-svg-box">
+              ${renderNailPreviewSVG(activeNail, shapeInfo.id, skinTint)}
+            </div>
+            <div class="shape-guide-box">
+              <div style="font-weight:700; color:var(--rose); margin-bottom:4px;">추천 쉐입: ${shapeInfo.name}</div>
+              <p style="margin:0 0 8px;">${shapeInfo.reason}</p>
+              <div style="font-size:0.86rem; color:var(--ink-muted);"><strong>스타일링 팁:</strong> ${activeNail.comboTip}</div>
+            </div>
+          </div>
+
+          <p style="margin:8px 0; font-size:0.91rem;">${getComparisonSentence(userVecForChart, activeNail.zVector)}</p>
+
+          ${renderDivergingChartSVG(userVecForChart, activeNail.zVector, activeNail.name)}
+
+          <div class="salon-order-box">
+            <div class="salon-order-text">
+              <strong style="color:var(--accent);">네일샵 주문 멘트:</strong> “${orderScript}”
+            </div>
+            <button type="button" class="btn btn-rose btn-sm" data-copy-order="${orderScript.replace(/"/g, "&quot;")}">
+              주문 멘트 복사
+            </button>
+          </div>
+
+          <div class="meta-tags">
+            <span class="meta-chip ${inSeasonNow ? "in-season" : ""}">시즌: ${seasonText(activeNail)}${inSeasonNow ? " · 지금 제철" : ""}</span>
+            ${activeNail.trendTag ? `<span class="meta-chip trend">${activeNail.trendTag}</span>` : ""}
+            <span class="meta-chip">오피스·격식: ${activeNail.officeFit}</span>
+            <span class="meta-chip">관리 난이도: ${activeNail.careLevel}</span>
+            <span class="meta-chip">예상 시술: ${activeNail.duration}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHandProfileHTML(pa) {
+      const c = pa.confidences.X;
+      const pct = Math.round(c * 100);
+      const low = c < CALIBRATION.minConfidenceThreshold;
+      return `
+        <div class="panel">
+          <h2>사진 속 내 손 컬러 프로필</h2>
+          <p class="muted">손등 피부색으로 <strong>언더톤(웜/쿨)</strong>만 판단해요. 피부 밝기·채도는 추천에 쓰지 않아요. 피부가 밝거나 어둡다는 이유로 네일 색을 제한하지 않기 위해서예요.</p>
+          <div class="profile-grid">
+            <div class="profile-item">
+              <div class="label">손등 언더톤</div>
+              <div class="val">${low ? "판단 보류" : pa.profileLabels.X}</div>
+              <span class="conf-chip ${low ? "conf-low" : "conf-high"}">${low ? `신뢰도 ${pct}% · 보류` : `신뢰도 ${pct}%`}</span>
+            </div>
+            <div class="profile-item">
+              <div class="label">측정 위치</div>
+              <div class="val">${pa.source === "auto" ? "손등 자동 인식" : "직접 지정한 지점"}</div>
+              <span class="conf-chip conf-high">색상각 ${pa.lab.h.toFixed(0)}°</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSection1Results() {
+      const host = document.getElementById("result-section-1");
+      if (!state.photoAnalysis) {
+        host.classList.add("hidden");
+        delete resultRenderers["result-section-1"];
+        return;
+      }
+      const uObj = state.photoAnalysis.section1UObj;
+      host.classList.remove("hidden");
+
+      if (countActiveAxes(uObj) === 0) {
+        delete resultRenderers["result-section-1"];
+        host.innerHTML = `
+          ${renderHandProfileHTML(state.photoAnalysis)}
+          <div class="notice-box warn">
+            언더톤 판단 신뢰도가 낮아 네일을 추천하지 않았어요. 손등을 직접 누르거나, 흰 종이로 조명을 보정하거나, ‘③ 사진 + 질문’에서 손 톤 문항으로 보충해 주세요.
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="btn-s1-to-s3">기분·기념일 질문 추가하고 정밀 추천 보기</button>
+          </div>
+        `;
+        return;
+      }
+
+      host.innerHTML = `
+        ${renderHandProfileHTML(state.photoAnalysis)}
+        <div class="panel">
+          <h3>맞춤 쉐입 (선택)</h3>
+          <p class="muted" style="margin:0 0 4px;">손가락 형태를 고르면 카드의 추천 쉐입과 주문 멘트가 바로 바뀌어요.</p>
+          <div id="s1-shape-q"></div>
+        </div>
+        <h2 style="margin:18px 0 6px;">언더톤에 어울리는 네일 Top 3</h2>
+        <p class="muted" style="margin:0 0 12px;">사진만으로는 언더톤 하나만 판단해서, 기법이 겹치지 않게 골랐어요. 지금 시즌(${SEASON_LABEL[CURRENT_SEASON]})에 맞는 디자인을 조금 더 우선해요.</p>
+        <div class="results-grid" id="result-section-1-cards"></div>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-s1-to-s3">기분·기념일 질문 추가하고 정밀 추천 보기</button>
+          <button type="button" class="btn" id="btn-export-png-1">결과 공유 카드(PNG) 저장</button>
+        </div>
+      `;
+      renderQuestionsHTML("s1-shape-q", QUESTIONS.partA.filter((q) => q.id === "A5"), state.partAAnswers, "partA");
+
+      const renderCards = () => {
+        const shapeInfo = recommendNailShape(state.partAAnswers, state.partBAnswers);
+        const { byObj } = rankNails({ uObj, mode: "photo_only" });
+        document.getElementById("result-section-1-cards").innerHTML = pickTop3Diverse(byObj)
+          .map((entry, idx) =>
+            renderSingleNailCard({
+              cardKey: `s1_${idx}`,
+              roleTitle: `언더톤 맞춤 ${idx + 1}위`,
+              entry,
+              scoreType: "obj",
+              userVecForChart: uObj,
+              isDup: false,
+              uObj,
+              uSubj: null,
+              alpha: 0,
+              ctx: null,
+              shapeInfo,
+              isPrimary: idx === 0
+            })
+          )
+          .join("");
+      };
+      resultRenderers["result-section-1"] = renderCards;
+      renderCards();
+    }
+
+    function isPartBComplete() {
+      return QUESTIONS.partB.every((q) => state.partBAnswers[q.id] !== undefined && state.partBAnswers[q.id] !== null);
+    }
+
+    function renderThreeCards({ hostId, uObj, uSubj, objLabel, exportBtnId, extraBtnHtml = "", noticeHtml = "" }) {
+      const host = document.getElementById(hostId);
+      host.classList.remove("hidden");
+      // The slider is rendered once; moving it re-renders only the cards (keeps dragging and keyboard focus)
+      host.innerHTML = `
+        ${noticeHtml}
+        <div class="slider-card">
+          <div class="slider-header">
+            <span>어울림(${objLabel}) vs 오늘 기분·취향 비율 조절</span>
+            <span id="${hostId}-ratio-label" aria-live="polite"></span>
+          </div>
+          <input type="range" class="weight-slider" id="${hostId}-slider" min="0" max="100" step="5" value="${Math.round(state.alpha * 100)}" aria-label="비율 조절 슬라이더" />
+          <div class="muted" style="font-size:0.8rem; display:flex; justify-content:space-between;">
+            <span>← 손 톤 어울림 100%</span>
+            <span>균형 (50 : 50)</span>
+            <span>기분·일정 취향 100% →</span>
+          </div>
+        </div>
+
+        <div class="results-grid" id="${hostId}-cards"></div>
+
+        <div class="action-row">
+          ${extraBtnHtml}
+          <button type="button" class="btn" id="${exportBtnId}">결과 공유 카드(PNG) 저장</button>
+        </div>
+      `;
+
+      const renderCards = () => {
+        const ctx = getContextFromPartB(state.partBAnswers);
+        const shapeInfo = recommendNailShape(state.partAAnswers, state.partBAnswers);
+        const { byObj, bySubj, byCombined } = rankNails({ uObj, uSubj, alpha: state.alpha, mode: "both", ctx });
+
+        const pObj = byObj[0];
+        // The taste card respects the technique the user picked in B3
+        const pSubj = (ctx.family && bySubj.find((e) => e.nail.familyId === ctx.family)) || bySubj[0];
+        const pComb = byCombined[0];
+        const counts = {};
+        [pObj, pSubj, pComb].forEach((p) => {
+          counts[p.nail.id] = (counts[p.nail.id] || 0) + 1;
+        });
+
+        const visualCombined = {};
+        for (const ax of SCORING.axes) {
+          const o = uObj ? uObj[ax] : null;
+          const s = uSubj ? uSubj[ax] : null;
+          if (Number.isFinite(o) && Number.isFinite(s)) visualCombined[ax] = (1 - state.alpha) * o + state.alpha * s;
+          else if (Number.isFinite(s)) visualCombined[ax] = s;
+          else visualCombined[ax] = Number.isFinite(o) ? o : null;
+        }
+
+        const subjPct = Math.round(state.alpha * 100);
+        const objPct = 100 - subjPct;
+        document.getElementById(`${hostId}-ratio-label`).textContent = `어울림 ${objPct}% : 기분·취향 ${subjPct}%`;
+        document.getElementById(`${hostId}-slider`).setAttribute("aria-valuetext", `어울림 ${objPct}%, 기분·취향 ${subjPct}%`);
+
+        const common = { uObj, uSubj, alpha: state.alpha, ctx, shapeInfo };
+        document.getElementById(`${hostId}-cards`).innerHTML = [
+          renderSingleNailCard({
+            ...common,
+            cardKey: `${hostId}_obj`,
+            roleTitle: `손에 어울리는 네일 (${objLabel})`,
+            entry: pObj,
+            scoreType: "obj",
+            userVecForChart: uObj,
+            isDup: counts[pObj.nail.id] > 1
+          }),
+          renderSingleNailCard({
+            ...common,
+            cardKey: `${hostId}_subj`,
+            roleTitle: ctx.family ? `오늘 기분·일정 맞춤 (고른 기법: ${familyNameOf(ctx.family)})` : "오늘 기분·일정 맞춤 네일",
+            entry: pSubj,
+            scoreType: "subj",
+            userVecForChart: uSubj,
+            isDup: counts[pSubj.nail.id] > 1
+          }),
+          renderSingleNailCard({
+            ...common,
+            cardKey: `${hostId}_comb`,
+            roleTitle: "둘의 교집합 (최종 추천)",
+            entry: pComb,
+            scoreType: "combined",
+            userVecForChart: visualCombined,
+            isDup: counts[pComb.nail.id] > 1,
+            isPrimary: true
+          })
+        ].join("");
+      };
+
+      resultRenderers[hostId] = renderCards;
+      renderCards();
+      document.getElementById(`${hostId}-slider`).addEventListener("input", (e) => {
+        state.alpha = Number(e.target.value) / 100;
+        renderCards();
+      });
+    }
+
+    // Taste-only Top 3: first card from the technique picked in B3, then one per other technique
+    function renderSubjOnlyTop3({ hostId, uSubj, title, noticeHtml = "", actionsHtml = "", exportBtnId }) {
+      const host = document.getElementById(hostId);
+      host.classList.remove("hidden");
+      host.innerHTML = `
+        <h2 style="margin:10px 0;">${title}</h2>
+        ${noticeHtml}
+        <div class="results-grid" id="${hostId}-cards"></div>
+        <div class="action-row">
+          ${actionsHtml}
+          <button type="button" class="btn" id="${exportBtnId}">결과 공유 카드(PNG) 저장</button>
+        </div>
+      `;
+      const renderCards = () => {
+        const ctx = getContextFromPartB(state.partBAnswers);
+        const shapeInfo = recommendNailShape(state.partAAnswers, state.partBAnswers);
+        const { bySubj } = rankNails({ uSubj, mode: "subj_only", ctx });
+        document.getElementById(`${hostId}-cards`).innerHTML = pickTop3Diverse(bySubj, ctx.family)
+          .map((entry, idx) =>
+            renderSingleNailCard({
+              cardKey: `${hostId}_subj_${idx}`,
+              roleTitle:
+                idx === 0 && ctx.family && entry.nail.familyId === ctx.family
+                  ? `고른 기법 중 1위 (${familyNameOf(ctx.family)})`
+                  : `기분·취향 맞춤 ${idx + 1}위`,
+              entry,
+              scoreType: "subj",
+              userVecForChart: uSubj,
+              isDup: false,
+              uObj: null,
+              uSubj,
+              alpha: 1,
+              ctx,
+              shapeInfo,
+              isPrimary: idx === 0
+            })
+          )
+          .join("");
+      };
+      resultRenderers[hostId] = renderCards;
+      renderCards();
+    }
+
+    function renderSection2Results() {
+      if (!isPartBComplete()) {
+        showInlineAlert("Part B의 6개 문항(기분·기념일·기법·컬러·일상·분위기)을 모두 선택해 주세요.");
+        return;
+      }
+      showInlineAlert("");
+      const uSubj = standardizeVec(computeRawPart(QUESTIONS.partB, state.partBAnswers), Q_STATS.partB);
+      const rawA = computeRawPart(QUESTIONS.partA, state.partAAnswers);
+      const activeA = countActiveAxes(rawA);
+      const addPhotoBtn = `<button type="button" class="btn btn-primary" id="btn-s2-add-photo">손 사진 추가하기</button>`;
+
+      if (activeA === 0) {
+        renderSubjOnlyTop3({
+          hostId: "result-section-2",
+          uSubj,
+          title: "오늘 기분·취향 맞춤 네일 Top 3",
+          noticeHtml: `<p class="muted">손 사진을 추가하거나 위 ‘손 톤 문항(A1~A4)’에 답하면 손에 어울리는 네일과 교집합 카드까지 볼 수 있어요.</p>`,
+          actionsHtml: addPhotoBtn,
+          exportBtnId: "btn-export-png-2"
+        });
+        return;
+      }
+
+      const answered = ["X", "V", "Z"].filter((ax) => rawA[ax] !== null).map((ax) => SCORING.axisMeta[ax].short);
+      renderThreeCards({
+        hostId: "result-section-2",
+        uObj: standardizeVec(rawA, Q_STATS.partA),
+        uSubj,
+        objLabel: "손 톤 자기인식",
+        exportBtnId: "btn-export-png-2",
+        extraBtnHtml: addPhotoBtn,
+        noticeHtml:
+          activeA < 3
+            ? `<div class="notice-box warn">손 톤 문항 중 일부만 답해서 어울림은 ${answered.join("·")}만으로 계산했어요. A1~A4에 더 답할수록 정확해져요.</div>`
+            : ""
+      });
+    }
+
+    function renderSection3Results({ silent = false } = {}) {
+      const host = document.getElementById("result-section-3");
+      if (!state.photoAnalysis) {
+        if (silent) host.classList.add("hidden");
+        else showInlineAlert("먼저 손등 사진을 업로드해 주세요.");
+        return;
+      }
+      if (!isPartBComplete()) {
+        if (silent) host.classList.add("hidden");
+        else showInlineAlert("Part B의 6개 문항을 모두 선택해 주세요.");
+        return;
+      }
+      showInlineAlert("");
+      const uObj = getBlendedSection3UObj();
+      const uSubj = standardizeVec(computeRawPart(QUESTIONS.partB, state.partBAnswers), Q_STATS.partB);
+      const n = countActiveAxes(uObj);
+
+      if (n === 0) {
+        renderSubjOnlyTop3({
+          hostId: "result-section-3",
+          uSubj,
+          title: "오늘 기분·취향 맞춤 네일 Top 3",
+          noticeHtml: `<div class="notice-box warn">사진의 언더톤 신뢰도가 낮고 손 톤 문항도 비어 있어 ‘손에 어울리는 네일’은 계산하지 않았어요. 위 보충 문항에 답해 주세요.</div>`,
+          exportBtnId: "btn-export-png-3"
+        });
+        return;
+      }
+
+      renderThreeCards({
+        hostId: "result-section-3",
+        uObj,
+        uSubj,
+        objLabel: "손 사진 + 손 톤 문항",
+        exportBtnId: "btn-export-png-3",
+        noticeHtml:
+          n < 3
+            ? `<div class="notice-box info">사진으로는 언더톤만 판단해요. 위 보충 문항(어울리는 밝기·선명도)에 답하면 어울림이 더 정확해져요.</div>`
+            : ""
+      });
+    }
+
+    function updateSupplementForSection3() {
+      const host = document.getElementById("supplement-parta-3");
+      if (!host) return;
+      if (!state.photoAnalysis) {
+        host.classList.add("hidden");
+        return;
+      }
+      const needed = new Set(["A3", "A4", "A5", "A6"]); // brightness/clarity are never read from the photo
+      if (state.photoAnalysis.confidences.X < CALIBRATION.minConfidenceThreshold) {
+        needed.add("A1");
+        needed.add("A2");
+      }
+      const qs = QUESTIONS.partA.filter((q) => needed.has(q.id));
+      host.classList.remove("hidden");
+      host.innerHTML = `
+        <h3>손 톤 보충 + 맞춤 쉐입</h3>
+        <p class="muted">사진으로는 언더톤만 판단해요. 어울리는 밝기·선명도와 손 모양을 알려주시면 추천이 더 정확해져요.</p>
+        <div id="supplement-parta-list"></div>
+      `;
+      renderQuestionsHTML("supplement-parta-list", qs, state.partAAnswers, "partA");
+    }
+
+    /* =========================================================================
+       8. SHARE CARD PNG EXPORT (NO USER PHOTO INCLUDED)
+       ========================================================================= */
+    // Word-wrapped, centered canvas text (Korean: break at spaces, fall back to characters)
+    function drawWrappedCentered(ctx, text, cx, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text).split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+          continue;
+        }
+        if (line) lines.push(line);
+        if (ctx.measureText(word).width <= maxWidth) {
+          line = word;
+        } else {
+          let chunk = "";
+          for (const ch of word) {
+            if (ctx.measureText(chunk + ch).width > maxWidth) {
+              lines.push(chunk);
+              chunk = ch;
+            } else {
+              chunk += ch;
+            }
+          }
+          line = chunk;
+        }
+      }
+      if (line) lines.push(line);
+      const shown = lines.slice(0, maxLines);
+      if (lines.length > maxLines) shown[maxLines - 1] = shown[maxLines - 1].replace(/.$/, "…");
+      shown.forEach((l, i) => ctx.fillText(l, cx, y + i * lineHeight, maxWidth));
+      return shown.length;
+    }
+
+    function exportSharePNG(secNum) {
+      const hostSel = `#result-section-${secNum}`;
+      const card =
+        document.querySelector(`${hostSel} .nail-card[data-primary="true"]`) ||
+        document.querySelector(`${hostSel} .nail-card`);
+      if (!card) return;
+
+      const role = card.querySelector(".role-badge")?.textContent || "Personal Nail";
+      const name = card.querySelector(".nail-name")?.textContent || "";
+      const pct = card.querySelector(".pct")?.textContent || "";
+      const swatch = card.querySelector(".nail-swatch-lg")?.style.background || "#B85D6E";
+      const orderBtn = card.querySelector("[data-copy-order]");
+      const orderText = orderBtn ? orderBtn.getAttribute("data-copy-order") : "";
+
+      const canvas = document.getElementById("share-export-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+
+      ctx.fillStyle = "#FAF8F6";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#E2DBD4";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#B85D6E";
+      ctx.font = "700 22px Pretendard, sans-serif";
+      ctx.fillText("PERSONAL NAIL STUDIO SIMULATOR", 80, 108);
+      ctx.fillStyle = "#5B615D";
+      ctx.font = "500 20px Pretendard, sans-serif";
+      ctx.fillText(role, 80, 150, W - 160);
+
+      ctx.beginPath();
+      ctx.arc(W / 2, 340, 118, 0, Math.PI * 2);
+      ctx.fillStyle = swatch;
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#232624";
+      ctx.font = "700 46px 'Noto Serif KR', serif";
+      ctx.fillText(name, W / 2, 535, W - 200);
+
+      ctx.fillStyle = "#3A4F41";
+      ctx.font = "800 38px Pretendard, sans-serif";
+      ctx.fillText(`매칭률 ${pct}`, W / 2, 598);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(80, 650, W - 160, 230);
+      ctx.strokeStyle = "#E2DBD4";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(80, 650, W - 160, 230);
+
+      ctx.fillStyle = "#B85D6E";
+      ctx.font = "700 22px Pretendard, sans-serif";
+      ctx.fillText("네일샵 추천 주문 멘트", W / 2, 705);
+
+      ctx.fillStyle = "#232624";
+      ctx.font = "500 21px Pretendard, sans-serif";
+      drawWrappedCentered(ctx, orderText, W / 2, 752, W - 220, 33, 4);
+
+      ctx.fillStyle = "#7D8580";
+      ctx.font = "400 18px Pretendard, sans-serif";
+      ctx.fillText("개인정보 보호를 위해 사용자 손 사진은 공유 카드에 포함되지 않습니다.", W / 2, H - 72);
+      ctx.textAlign = "left";
+
+      const a = document.createElement("a");
+      a.download = "personal-nail-card.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      showToast("공유 카드 이미지(PNG)가 저장되었습니다!");
+    }
+
+    /* =========================================================================
+       9. DEBUG PANEL (10,000 MONTE CARLO CHECK)
+       ========================================================================= */
+    function runDebugSimulation() {
+      const statusEl = document.getElementById("debug-status");
+      statusEl.textContent = "10,000명 시뮬레이션 계산 중...";
+      setTimeout(() => {
+        const N = SCORING.monteCarloSamples;
+        const rng = mulberry32(778899);
+        const randn = () => {
+          let u = 0, v = 0;
+          while (u === 0) u = rng();
+          while (v === 0) v = rng();
+          return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        };
+
+        const scenarios = [
+          { key: "s1", label: "① 사진만 (언더톤 1축)" },
+          { key: "s2b", label: "② Part B만" },
+          { key: "s2ab", label: "② Part A+B (α=0.5)" },
+          { key: "s3", label: "③ 사진+보충+B (α=0.5)" }
+        ];
+        const counts = {};
+        for (const sc of scenarios) {
+          counts[sc.key] = {};
+          for (const n of CATALOG.items) counts[sc.key][n.id] = 0;
+        }
+
+        for (let i = 0; i < N; i++) {
+          const pX = randn();
+          const ansA = {}, ansB = {};
+          for (const q of QUESTIONS.partA) {
+            const len = q.options[q.options.length - 1].values === null ? q.options.length - 1 : q.options.length;
+            ansA[q.id] = Math.floor(rng() * len);
+          }
+          for (const q of QUESTIONS.partB) ansB[q.id] = Math.floor(rng() * q.options.length);
+
+          const zA = standardizeVec(computeRawPart(QUESTIONS.partA, ansA), Q_STATS.partA);
+          const zB = standardizeVec(computeRawPart(QUESTIONS.partB, ansB), Q_STATS.partB);
+          const ctx = getContextFromPartB(ansB);
+
+          counts.s1[rankNails({ uObj: { X: pX, V: null, Z: null, Y: null, W: null }, mode: "photo_only" }).byObj[0].nail.id]++;
+          counts.s2b[pickTop3Diverse(rankNails({ uSubj: zB, mode: "subj_only", ctx }).bySubj, ctx.family)[0].nail.id]++;
+          counts.s2ab[rankNails({ uObj: zA, uSubj: zB, alpha: 0.5, mode: "both", ctx }).byCombined[0].nail.id]++;
+          const u3 = { X: pX, V: zA.V, Z: zA.Z, Y: null, W: null };
+          counts.s3[rankNails({ uObj: u3, uSubj: zB, alpha: 0.5, mode: "both", ctx }).byCombined[0].nail.id]++;
+        }
+
+        const rows = CATALOG.items
+          .map((n) => {
+            const cells = scenarios
+              .map((sc) => {
+                const pct = (counts[sc.key][n.id] / N) * 100;
+                const cls = pct > 10 ? "cell-high" : pct < 1 && sc.key !== "s1" ? "cell-low" : "";
+                return `<td class="${cls}">${pct.toFixed(2)}%</td>`;
+              })
+              .join("");
+            return `<tr><td>${n.name}</td>${cells}</tr>`;
+          })
+          .join("");
+
+        document.getElementById("debug-output").innerHTML = `
+          <div class="notice-box" style="margin-top:12px;">
+            현재 시즌(${SEASON_LABEL[CURRENT_SEASON]}) 가중치가 반영된 결과예요. ① 사진만은 언더톤 1축만 쓰므로 1위가 일부 디자인에 몰리는 게 정상이에요(실제 화면은 기법이 겹치지 않게 Top 3를 보여줘요).
+          </div>
+          <div class="debug-table-wrap">
+            <table class="debug-table">
+              <thead>
+                <tr><th>네일 디자인 (${CATALOG.items.length}종)</th>${scenarios.map((s) => `<th>${s.label}</th>`).join("")}</tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+        statusEl.textContent = "시뮬레이션 완료";
+      }, 20);
+    }
+
+    /* =========================================================================
+       10. TABS, EVENTS & BOOTSTRAP
+       ========================================================================= */
+    function switchTab(target) {
+      const prev = state.activeTab;
+      state.activeTab = target;
+      showInlineAlert("");
+
+      if (target === "quiz" && (prev === "photo" || prev === "both")) {
+        wipePhotoData("질문 전용 탭으로 이동하여 업로드된 손 사진이 메모리에서 즉시 폐기되었습니다.");
+      }
+
+      const map = [
+        { k: "photo", btn: "tab-photo", sec: "section-photo" },
+        { k: "quiz", btn: "tab-quiz", sec: "section-quiz" },
+        { k: "both", btn: "tab-both", sec: "section-both" }
+      ];
+      for (const m of map) {
+        const active = m.k === target;
+        document.getElementById(m.btn).setAttribute("aria-selected", String(active));
+        document.getElementById(m.sec).classList.toggle("hidden", !active);
+      }
+
+      const mod = document.getElementById("photo-module-card");
+      if (target === "photo" && mod) {
+        document.getElementById("photo-slot-1").appendChild(mod);
+        if (state.photoAnalysis) renderSection1Results();
+      } else if (target === "both" && mod) {
+        document.getElementById("photo-slot-3").appendChild(mod);
+        updateSupplementForSection3();
+      }
+    }
+
+    // Update aria-checked on rendered buttons without rebuilding them (keeps keyboard focus)
+    function refreshSelections() {
+      document.querySelectorAll("[data-q-group]").forEach((btn) => {
+        const store = btn.getAttribute("data-q-group") === "partA" ? state.partAAnswers : state.partBAnswers;
+        const qid = btn.getAttribute("data-q-id");
+        btn.setAttribute("aria-checked", String(store[qid] === Number(btn.getAttribute("data-opt-idx"))));
+      });
+    }
+
+    function syncQuestionUIs() {
+      renderQuestionsHTML("quiz-slot-partb-2-inner", QUESTIONS.partB, state.partBAnswers, "partB");
+      renderQuestionsHTML("quiz-slot-partb-3-inner", QUESTIONS.partB, state.partBAnswers, "partB");
+      renderQuestionsHTML("quiz-slot-parta-2", QUESTIONS.partA, state.partAAnswers, "partA");
+      updateSupplementForSection3();
+      refreshSelections();
+    }
+
+    function rerenderVisibleResults() {
+      for (const [hostId, renderer] of Object.entries(resultRenderers)) {
+        const host = document.getElementById(hostId);
+        if (host && !host.classList.contains("hidden")) renderer();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("photo-slot-1").innerHTML = renderPhotoModuleHTML();
+      document.getElementById("season-label").textContent = SEASON_LABEL[CURRENT_SEASON];
+
+      const partBWrap = (id) => `
+        <div class="panel">
+          <h2>Part B. 오늘의 기분·기념일·취향 (필수 6문항)</h2>
+          <p class="muted">현재 기분과 다가오는 일정, 손 사용 습관까지 반영해 가장 만족도 높은 네일을 찾습니다.</p>
+          <div id="${id}"></div>
+        </div>
+      `;
+      document.getElementById("quiz-slot-partb-2").innerHTML = partBWrap("quiz-slot-partb-2-inner");
+      document.getElementById("quiz-slot-partb-3").innerHTML = partBWrap("quiz-slot-partb-3-inner");
+      syncQuestionUIs();
+
+      // Photo module bindings
+      const consentCb = document.getElementById("photo-consent-checkbox");
+      const fileInput = document.getElementById("photo-file-input");
+      const uploadBtn = document.getElementById("btn-trigger-upload");
+      const uploadZone = document.getElementById("photo-upload-zone");
+      const canvas = document.getElementById("photo-preview-canvas");
+      const btnSkin = document.getElementById("btn-mode-skin");
+      const btnWb = document.getElementById("btn-mode-wb");
+
+      consentCb.addEventListener("change", (e) => {
+        state.consentChecked = e.target.checked;
+        fileInput.disabled = !state.consentChecked;
+        uploadBtn.disabled = !state.consentChecked;
+        uploadZone.classList.toggle("ready", state.consentChecked);
+      });
+
+      uploadBtn.addEventListener("click", () => { if (state.consentChecked) fileInput.click(); });
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.photoImage = img;
+            state.skinPoint = null;
+            state.wbPoint = null;
+            state.handInfo = null;
+            document.getElementById("photo-workspace").classList.remove("hidden");
+            analyzeHandPhoto();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      btnSkin.addEventListener("click", () => {
+        state.pickMode = "skin";
+        btnSkin.classList.add("active-mode");
+        btnWb.classList.remove("active-mode");
+        showToast("사진 속 손등 피부를 클릭해 샘플 위치를 지정하세요.");
+      });
+
+      btnWb.addEventListener("click", () => {
+        state.pickMode = "wb";
+        btnWb.classList.add("active-mode");
+        btnSkin.classList.remove("active-mode");
+        showToast("사진 속 흰 종이나 흰 배경을 클릭해 화이트밸런스를 보정하세요.");
+      });
+
+      canvas.addEventListener("click", (e) => {
+        if (!state.photoImage) return;
+        const rect = canvas.getBoundingClientRect();
+        const pt = {
+          x: ((e.clientX - rect.left) * canvas.width) / rect.width,
+          y: ((e.clientY - rect.top) * canvas.height) / rect.height
+        };
+        if (state.pickMode === "wb") {
+          state.wbPoint = pt;
+          state.pickMode = "skin";
+          btnSkin.classList.add("active-mode");
+          btnWb.classList.remove("active-mode");
+        } else {
+          state.skinPoint = pt;
+        }
+        analyzeHandPhoto();
+      });
+
+      document.getElementById("btn-reset-wb").addEventListener("click", () => {
+        if (!state.photoImage) return;
+        state.wbPoint = null;
+        analyzeHandPhoto();
+      });
+
+      document.getElementById("btn-delete-photo").addEventListener("click", () => {
+        wipePhotoData("손 사진이 브라우저 메모리에서 안전하게 삭제되었습니다.");
+      });
+
+      // Tabs
+      ["photo", "quiz", "both"].forEach((k) => {
+        document.getElementById(`tab-${k}`).addEventListener("click", () => switchTab(k));
+      });
+
+      // Toggle Part A in Tab 2
+      const toggleA = document.getElementById("btn-toggle-parta-2");
+      const slotA2 = document.getElementById("quiz-slot-parta-2");
+      toggleA.addEventListener("click", () => {
+        const hidden = slotA2.classList.toggle("hidden");
+        toggleA.setAttribute("aria-expanded", String(!hidden));
+        toggleA.textContent = hidden ? "손 톤·쉐입 문항 열기" : "손 톤·쉐입 문항 접기";
+      });
+
+      // Delegated clicks
+      document.body.addEventListener("click", (e) => {
+        const opt = e.target.closest("[data-q-group]");
+        if (opt) {
+          const grp = opt.getAttribute("data-q-group");
+          const qid = opt.getAttribute("data-q-id");
+          const idx = Number(opt.getAttribute("data-opt-idx"));
+          if (grp === "partA") state.partAAnswers[qid] = idx;
+          else state.partBAnswers[qid] = idx;
+          refreshSelections();
+          // Shape answers only change shape guidance, so refresh results already on screen
+          if (grp === "partA" && (qid === "A5" || qid === "A6")) rerenderVisibleResults();
+          return;
+        }
+
+        const vTab = e.target.closest("[data-variant-id]");
+        if (vTab) {
+          const cardKey = vTab.getAttribute("data-card-key");
+          const variantId = vTab.getAttribute("data-variant-id");
+          state.cardVariantOverrides[cardKey] = variantId;
+          const hostEl = vTab.closest("#result-section-1, #result-section-2, #result-section-3");
+          const renderer = hostEl && resultRenderers[hostEl.id];
+          if (renderer) renderer();
+          const again = document.querySelector(`[data-card-key="${cardKey}"][data-variant-id="${variantId}"]`);
+          if (again) again.focus();
+          return;
+        }
+
+        const copyBtn = e.target.closest("[data-copy-order]");
+        if (copyBtn) {
+          copyText(copyBtn.getAttribute("data-copy-order"));
+          return;
+        }
+
+        if (e.target.id === "btn-s1-to-s3") {
+          switchTab("both");
+          document.getElementById("quiz-slot-partb-3").scrollIntoView({ behavior: "smooth" });
+        } else if (e.target.id === "btn-s2-add-photo") {
+          switchTab("both");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (e.target.id === "btn-export-png-1") exportSharePNG(1);
+        else if (e.target.id === "btn-export-png-2") exportSharePNG(2);
+        else if (e.target.id === "btn-export-png-3") exportSharePNG(3);
+      });
+
+      document.getElementById("btn-calc-quiz").addEventListener("click", () => {
+        state.cardVariantOverrides = {};
+        renderSection2Results();
+      });
+
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => {
+        state.partAAnswers = {};
+        state.partBAnswers = {};
+        state.cardVariantOverrides = {};
+        syncQuestionUIs();
+        document.getElementById("result-section-2").classList.add("hidden");
+        showInlineAlert("");
+      });
+
+      document.getElementById("btn-calc-both").addEventListener("click", () => {
+        state.cardVariantOverrides = {};
+        renderSection3Results();
+      });
+
+      // Debug panel toggle
+      const debugPanel = document.getElementById("debug-container");
+      document.getElementById("btn-open-debug").addEventListener("click", () => {
+        debugPanel.classList.toggle("hidden");
+        if (!debugPanel.classList.contains("hidden")) debugPanel.scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("btn-run-debug").addEventListener("click", runDebugSimulation);
+
+      if (new URLSearchParams(window.location.search).get("debug") === "1") {
+        debugPanel.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
